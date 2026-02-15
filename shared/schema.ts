@@ -1,18 +1,44 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  price: integer("price"),
+  description: text("description"),
+  maxStock: integer("max_stock").notNull(),
+  currentStock: integer("current_stock").notNull(),
+  isLimited: boolean("is_limited").notNull().default(true),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  productId: integer("product_id").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  userEmail: text("user_email").notNull(),
+  userPhone: text("user_phone").notNull(),
+  comment: text("comment"),
+  amountPledged: integer("amount_pledged").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const insertProductSchema = createInsertSchema(products).omit({ id: true });
+export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
+
+export const orderFormSchema = z.object({
+  productId: z.number(),
+  firstName: z.string().min(1, "Vorname ist erforderlich"),
+  lastName: z.string().min(1, "Nachname ist erforderlich"),
+  userEmail: z.string().email("Ungültige E-Mail-Adresse"),
+  userPhone: z.string().min(1, "Telefonnummer ist erforderlich"),
+  comment: z.string().nullable().optional(),
+  amountPledged: z.number().min(0, "Betrag ist erforderlich"),
+});
+
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type Product = typeof products.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type Order = typeof orders.$inferSelect;

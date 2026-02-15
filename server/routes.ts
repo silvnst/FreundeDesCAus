@@ -1,16 +1,108 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { orderFormSchema } from "@shared/schema";
+import { seedDatabase } from "./seed";
+
+const ADMIN_PASSWORD = process.env.SESSION_SECRET || "admin123";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  await seedDatabase();
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/products", async (_req, res) => {
+    const products = await storage.getProducts();
+    res.json(products);
+  });
+
+  app.post("/api/orders", async (req, res) => {
+    const parsed = orderFormSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Ungültige Daten" });
+    }
+
+    const product = await storage.getProduct(parsed.data.productId);
+    if (!product) {
+      return res.status(404).json({ message: "Produkt nicht gefunden" });
+    }
+
+    if (product.isLimited && product.currentStock <= 0) {
+      return res.status(400).json({ message: "Dieses Produkt ist ausverkauft" });
+    }
+
+    if (!product.isLimited && product.price === null && parsed.data.amountPledged < 100) {
+      return res.status(400).json({ message: "Mindestbetrag: 100 CHF" });
+    }
+
+    const decremented = await storage.decrementStock(parsed.data.productId);
+    if (!decremented) {
+      return res.status(400).json({ message: "Bestand konnte nicht aktualisiert werden" });
+    }
+
+    const order = await storage.createOrder(parsed.data);
+    res.json(order);
+  });
+
+  app.post("/api/admin/login", (req, res) => {
+    const { password } = req.body;
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Falsches Passwort" });
+    }
+    res.json({ success: true });
+  });
+
+  const authMiddleware = (req: any, res: any, next: any) => {
+    const password = req.body?.password || req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    next();
+  };
+
+  app.get("/api/admin/products", async (req, res) => {
+    const password = req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    const prods = await storage.getProducts();
+    res.json(prods);
+  });
+
+  app.get("/api/admin/orders", async (req, res) => {
+    const password = req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    const allOrders = await storage.getOrders();
+    res.json(allOrders);
+  });
+
+  app.post("/api/admin/products", authMiddleware, async (req, res) => {
+    const { password, ...productData } = req.body;
+    const product = await storage.createProduct(productData);
+    res.json(product);
+  });
+
+  app.patch("/api/admin/products/:id", authMiddleware, async (req, res) => {
+    const { password, ...productData } = req.body;
+    const id = parseInt(req.params.id);
+    const product = await storage.updateProduct(id, productData);
+    if (!product) {
+      return res.status(404).json({ message: "Produkt nicht gefunden" });
+    }
+    res.json(product);
+  });
+
+  app.post("/api/admin/products/:id/reset", authMiddleware, async (req, res) => {
+    const id = parseInt(req.params.id);
+    const product = await storage.resetProductStock(id);
+    if (!product) {
+      return res.status(404).json({ message: "Produkt nicht gefunden" });
+    }
+    res.json(product);
+  });
 
   return httpServer;
 }
