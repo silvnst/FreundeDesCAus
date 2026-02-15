@@ -1,0 +1,99 @@
+Project Goal: Build a donation and support website for a Swiss club committee named "CAus".Language: The user interface must be in German.
+
+Design System:
+
+
+
+Primary Color: Red (#e60004).
+
+Background: White/Clean.
+
+Typography: Use a Serif font (e.g., 'Merriweather' or 'Playfair Display') for Headings and Body text to give it a traditional/academic look.
+
+Layout: Responsive, mobile-friendly.
+
+Core Features:
+
+1. Homepage (Frontend):
+
+
+
+Header: Title "Donatoren des CAus".
+
+Hero Section: Brief welcome text.
+
+Support Options Grid: Display a list of support items (cards).
+
+Each card shows: Title, Price, Description, and Current Availability (e.g., "3/7 verfügbar").
+
+If an item is sold out (stock = 0), the button is disabled and says "Ausverkauft".
+
+Special Case: The "Freier Beitrag" card allows the user to input a custom amount (Validation: Minimum 100 CHF).
+
+2. Checkout Flow:
+
+
+
+When a user clicks "Unterstützen" (Support) on an item:
+
+Open a Form (Modal or separate page).
+
+Fields:
+
+Selected Item (ReadOnly).
+
+Amount (ReadOnly, unless it is "Freier Beitrag").
+
+First Name, Last Name.
+
+Email Address.
+
+Phone Number.
+
+Comment (Optional).
+
+Action: "Verbindlich zusagen". This saves the order to the database and decreases the stock count for that item.
+
+3. Database (SQLite):
+
+
+
+products: id, title, price (nullable for free amount), description, max_stock, current_stock, is_limited (boolean).
+
+orders: id, product_id, user_name, user_email, user_phone, amount_pledged, timestamp.
+
+4. Admin Dashboard:
+
+
+
+Route: /admin (Protected by a simple password check).
+
+Features:
+
+View all orders (List of who bought what).
+
+Edit Products (Change stock numbers, add new items).
+
+Reset stock.
+
+Content / Initial Data (Seed this into the database):
+
+Please initialize the database with these exact items:
+
+
+
+Title: Freier Beitrag | Price: Variable (Min 100) | Stock: Unlimited.
+
+Title: CAus Übernachtung im HoZo am CF | Price: 150 CHF | Stock: 7.
+
+Title: CAus Cuvée Support | Price: 500 CHF | Desc: Inkl. Degustation mit CAus und Flaschen zum Mitnehmen | Stock: 4.
+
+Title: Sponsoring für ein Prix Garantie Bier für die Antifa am CF | Price: 150 CHF | Desc: Inkl. Polizeischutz | Stock: 2.
+
+Title: Eine Runde für die Polizei am CF | Price: 150 CHF | Stock: 1.
+
+Title: Persönlicher Fuxe am CF | Price: 0 CHF (Gratis) | Stock: 1.
+
+Title: Foie Gras mit Champagne beim Besuch der Sektion Paris | Price: 350 CHF | Stock: 1.
+
+Title: Spanferkel am GFA | Price: 400 CHF | Stock: 1.
