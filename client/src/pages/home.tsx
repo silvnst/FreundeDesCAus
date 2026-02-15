@@ -4,7 +4,7 @@ import type { Product } from "@shared/schema";
 import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Heart } from "lucide-react";
+import { Heart, CheckCircle } from "lucide-react";
 
 export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -49,6 +49,29 @@ export default function Home() {
             Wähle eine der untenstehenden Optionen, um den CAus zu unterstützen.
             Jeder Beitrag hilft uns, unsere Aktivitäten und Veranstaltungen zu finanzieren.
           </p>
+        </div>
+
+        <div className="rounded-md bg-primary/5 border border-primary/10 p-8 md:p-10 mb-12" data-testid="section-freunde">
+          <h3 className="font-serif text-2xl font-bold mb-3 text-center" data-testid="text-freunde-title">
+            Werde ein Freund des CAus
+          </h3>
+          <p className="text-muted-foreground text-center mb-6 max-w-xl mx-auto">
+            Jeder Unterstützer wird automatisch Teil des exklusiven Donatoren-Clubs.
+          </p>
+          <ul className="space-y-3 max-w-lg mx-auto">
+            <li className="flex items-start gap-3">
+              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <span className="text-sm leading-relaxed">Exklusiver Apéro am Donatoren-Stammtisch (Samstag am CF)</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <span className="text-sm leading-relaxed">Hochwertiges Donatorengeschenk (abholbar am CF)</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <span className="text-sm leading-relaxed">Ewiger Dank und maximale Steilheit des CAus</span>
+            </li>
+          </ul>
         </div>
 
         {isLoading ? (
