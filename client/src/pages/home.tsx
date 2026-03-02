@@ -4,7 +4,7 @@ import type { Product } from "@shared/schema";
 import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Heart, CheckCircle } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 
 export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -32,7 +32,7 @@ export default function Home() {
       <header className="border-b bg-background sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <Heart className="h-5 w-5 text-primary" />
+            <img src="/logo_zofingia.png" alt="Zofingia" className="h-8 w-auto" data-testid="img-logo" />
             <h1 className="font-serif text-xl font-bold tracking-tight" data-testid="text-site-title">
               Donatoren des CAus
             </h1>
@@ -96,7 +96,7 @@ export default function Home() {
       <footer className="border-t py-8 mt-12">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <p className="text-sm text-muted-foreground">
-            CAus &mdash; Vielen Dank für Ihre Unterstützung.
+            CAus &mdash; Vielen Dank für deine Unterstützung.
           </p>
         </div>
       </footer>

@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { Product } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingBag, Gift, Infinity } from "lucide-react";
+import { ShoppingBag, Gift, Infinity, User } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -14,6 +15,15 @@ interface ProductCardProps {
 export function ProductCard({ product, onSupport }: ProductCardProps) {
   const [customAmount, setCustomAmount] = useState("");
   const [amountError, setAmountError] = useState("");
+
+  const { data: supporters } = useQuery<string[]>({
+    queryKey: ["/api/products", product.id, "supporters"],
+    queryFn: async () => {
+      const res = await fetch(`/api/products/${product.id}/supporters`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
 
   const isFreeContribution = !product.isLimited && product.price === null;
   const isSoldOut = product.isLimited && product.currentStock <= 0;
@@ -43,9 +53,12 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
 
   const stockBadgeVariant = () => {
     if (isSoldOut) return "destructive" as const;
-    if (product.currentStock <= 1) return "secondary" as const;
     return "secondary" as const;
   };
+
+  const stockPercentage = product.isLimited
+    ? (product.currentStock / product.maxStock) * 100
+    : 100;
 
   return (
     <Card
@@ -70,17 +83,31 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
 
         <div className="mt-auto pt-3 flex flex-col gap-3">
           {product.isLimited && (
-            <div className="flex items-center gap-2">
-              <Badge variant={stockBadgeVariant()} className="text-xs" data-testid={`badge-stock-${product.id}`}>
-                {isSoldOut ? (
-                  stockLabel()
-                ) : (
-                  <span className="flex items-center gap-1">
-                    <ShoppingBag className="w-3 h-3" />
-                    {stockLabel()}
-                  </span>
-                )}
-              </Badge>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Badge variant={stockBadgeVariant()} className="text-xs" data-testid={`badge-stock-${product.id}`}>
+                  {isSoldOut ? (
+                    stockLabel()
+                  ) : (
+                    <span className="flex items-center gap-1">
+                      <ShoppingBag className="w-3 h-3" />
+                      {stockLabel()}
+                    </span>
+                  )}
+                </Badge>
+              </div>
+              <div className="w-full bg-muted rounded-full h-2 overflow-hidden" data-testid={`progress-stock-${product.id}`}>
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    stockPercentage > 50
+                      ? "bg-green-500"
+                      : stockPercentage > 20
+                        ? "bg-yellow-500"
+                        : "bg-destructive"
+                  }`}
+                  style={{ width: `${stockPercentage}%` }}
+                />
+              </div>
             </div>
           )}
 
@@ -92,6 +119,20 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                   Unbegrenzt
                 </span>
               </Badge>
+            </div>
+          )}
+
+          {supporters && supporters.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" data-testid={`supporters-${product.id}`}>
+              {supporters.map((name, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5"
+                >
+                  <User className="w-3 h-3" />
+                  {name}
+                </span>
+              ))}
             </div>
           )}
 

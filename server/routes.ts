@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { orderFormSchema } from "@shared/schema";
 import { seedDatabase } from "./seed";
+import { sendOrderConfirmation } from "./email";
 
 const ADMIN_PASSWORD = process.env.SESSION_SECRET || "admin123";
 
@@ -15,6 +16,13 @@ export async function registerRoutes(
   app.get("/api/products", async (_req, res) => {
     const products = await storage.getProducts();
     res.json(products);
+  });
+
+  app.get("/api/products/:id/supporters", async (req, res) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: "Ungültige ID" });
+    const supporters = await storage.getPublicSupporters(id);
+    res.json(supporters);
   });
 
   app.post("/api/orders", async (req, res) => {
@@ -42,6 +50,16 @@ export async function registerRoutes(
     }
 
     const order = await storage.createOrder(parsed.data);
+
+    sendOrderConfirmation({
+      firstName: order.firstName,
+      lastName: order.lastName,
+      vulgo: order.vulgo,
+      userEmail: order.userEmail,
+      productTitle: product.title,
+      amountPledged: order.amountPledged,
+    }).catch(() => {});
+
     res.json(order);
   });
 
@@ -102,6 +120,23 @@ export async function registerRoutes(
       return res.status(404).json({ message: "Produkt nicht gefunden" });
     }
     res.json(product);
+  });
+
+  app.patch("/api/admin/orders/:id", async (req, res) => {
+    const password = req.body?.password || req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    const id = parseInt(req.params.id);
+    const { isPublic } = req.body;
+    if (typeof isPublic !== "boolean") {
+      return res.status(400).json({ message: "isPublic muss ein Boolean sein" });
+    }
+    const order = await storage.updateOrder(id, { isPublic });
+    if (!order) {
+      return res.status(404).json({ message: "Bestellung nicht gefunden" });
+    }
+    res.json(order);
   });
 
   return httpServer;

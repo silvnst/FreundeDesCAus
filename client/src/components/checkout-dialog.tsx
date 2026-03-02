@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle, Loader2, Heart, ArrowLeft } from "lucide-react";
 
 const checkoutSchema = z.object({
@@ -31,7 +32,9 @@ const checkoutSchema = z.object({
   lastName: z.string().min(1, "Nachname ist erforderlich"),
   userEmail: z.string().email("Ungültige E-Mail-Adresse"),
   userPhone: z.string().min(1, "Telefonnummer ist erforderlich"),
+  vulgo: z.string().optional(),
   comment: z.string().optional(),
+  isPublic: z.boolean().default(false),
 });
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
@@ -55,7 +58,9 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
       lastName: "",
       userEmail: "",
       userPhone: "",
+      vulgo: "",
       comment: "",
+      isPublic: false,
     },
   });
 
@@ -67,13 +72,16 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
         lastName: data.lastName,
         userEmail: data.userEmail,
         userPhone: data.userPhone,
+        vulgo: data.vulgo || null,
         comment: data.comment || null,
         amountPledged: amount,
+        isPublic: data.isPublic,
       });
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products", product.id, "supporters"] });
       form.reset();
       setShowSuccess(true);
     },
@@ -123,7 +131,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                 Unterstützung bestätigen
               </DialogTitle>
               <DialogDescription data-testid="text-checkout-desc">
-                Füllen Sie das Formular aus, um Ihre Unterstützung verbindlich zuzusagen.
+                Fülle das Formular aus, um deine Unterstützung verbindlich zuzusagen.
               </DialogDescription>
             </DialogHeader>
 
@@ -167,6 +175,20 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
 
                 <FormField
                   control={form.control}
+                  name="vulgo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Vulgo (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Dein Vulgo" {...field} data-testid="input-vulgo" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="userEmail"
                   render={({ field }) => (
                     <FormItem>
@@ -201,13 +223,32 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                       <FormLabel>Kommentar (optional)</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Ihre Nachricht..."
+                          placeholder="Deine Nachricht..."
                           className="resize-none"
                           {...field}
                           data-testid="input-comment"
                         />
                       </FormControl>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="isPublic"
+                  render={({ field }) => (
+                    <FormItem className="flex items-start gap-3 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          data-testid="checkbox-is-public"
+                        />
+                      </FormControl>
+                      <FormLabel className="text-sm font-normal leading-snug cursor-pointer">
+                        Öffentlich als Unterstützer anzeigen (dein Vulgo wird auf der Produktkarte sichtbar)
+                      </FormLabel>
                     </FormItem>
                   )}
                 />

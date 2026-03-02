@@ -143,7 +143,7 @@ function EditProductDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-serif">{isNew ? "Neues Produkt" : "Produkt bearbeiten"}</DialogTitle>
-          <DialogDescription>{isNew ? "Erstellen Sie ein neues Unterstützungs-Angebot." : "Bearbeiten Sie die Produktdetails."}</DialogDescription>
+          <DialogDescription>{isNew ? "Erstelle ein neues Unterstützungs-Angebot." : "Bearbeite die Produktdetails."}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
@@ -223,6 +223,27 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
     },
   });
 
+  const togglePublicMutation = useMutation({
+    mutationFn: async ({ orderId, isPublic }: { orderId: number; isPublic: boolean }) => {
+      return apiRequest("PATCH", `/api/admin/orders/${orderId}`, {
+        password: adminPassword,
+        isPublic,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey;
+        return Array.isArray(key) && key[0] === "/api/products" && key[2] === "supporters";
+      }});
+      toast({ title: "Sichtbarkeit aktualisiert" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+    },
+  });
+
   const totalPledged = orders?.reduce((sum, o) => sum + o.amountPledged, 0) ?? 0;
   const totalOrders = orders?.length ?? 0;
 
@@ -281,11 +302,13 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                         <TableRow>
                           <TableHead>Datum</TableHead>
                           <TableHead>Name</TableHead>
+                          <TableHead>Vulgo</TableHead>
                           <TableHead>E-Mail</TableHead>
                           <TableHead>Telefon</TableHead>
                           <TableHead>Produkt</TableHead>
                           <TableHead>Betrag</TableHead>
                           <TableHead>Kommentar</TableHead>
+                          <TableHead>Öffentlich</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -295,6 +318,7 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                               {new Date(order.createdAt).toLocaleDateString("de-CH")}
                             </TableCell>
                             <TableCell className="font-medium whitespace-nowrap">{order.firstName} {order.lastName}</TableCell>
+                            <TableCell className="text-sm">{order.vulgo || "—"}</TableCell>
                             <TableCell className="text-sm">{order.userEmail}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{order.userPhone}</TableCell>
                             <TableCell>
@@ -302,6 +326,18 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                             </TableCell>
                             <TableCell className="font-medium whitespace-nowrap">{order.amountPledged} CHF</TableCell>
                             <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">{order.comment || "—"}</TableCell>
+                            <TableCell>
+                              <Checkbox
+                                checked={order.isPublic}
+                                onCheckedChange={(checked) => {
+                                  togglePublicMutation.mutate({
+                                    orderId: order.id,
+                                    isPublic: !!checked,
+                                  });
+                                }}
+                                data-testid={`checkbox-public-${order.id}`}
+                              />
+                            </TableCell>
                           </TableRow>
                         ))}
                       </TableBody>

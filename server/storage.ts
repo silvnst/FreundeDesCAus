@@ -7,7 +7,7 @@ import {
   type InsertOrder,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   getProducts(): Promise<Product[]>;
@@ -18,6 +18,8 @@ export interface IStorage {
   decrementStock(id: number): Promise<boolean>;
   getOrders(): Promise<(Order & { productTitle: string })[]>;
   createOrder(order: InsertOrder): Promise<Order>;
+  getPublicSupporters(productId: number): Promise<string[]>;
+  updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -84,6 +86,21 @@ export class DatabaseStorage implements IStorage {
   async createOrder(order: InsertOrder): Promise<Order> {
     const [created] = await db.insert(orders).values(order).returning();
     return created;
+  }
+
+  async getPublicSupporters(productId: number): Promise<string[]> {
+    const results = await db
+      .select({ vulgo: orders.vulgo })
+      .from(orders)
+      .where(and(eq(orders.productId, productId), eq(orders.isPublic, true)));
+    return results
+      .map((r) => r.vulgo)
+      .filter((v): v is string => v !== null && v !== "");
+  }
+
+  async updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined> {
+    const [updated] = await db.update(orders).set(data).where(eq(orders.id, id)).returning();
+    return updated;
   }
 }
 

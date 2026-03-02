@@ -20,8 +20,10 @@ export const orders = pgTable("orders", {
   lastName: text("last_name").notNull(),
   userEmail: text("user_email").notNull(),
   userPhone: text("user_phone").notNull(),
+  vulgo: text("vulgo"),
   comment: text("comment"),
   amountPledged: integer("amount_pledged").notNull(),
+  isPublic: boolean("is_public").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -34,8 +36,10 @@ export const orderFormSchema = z.object({
   lastName: z.string().min(1, "Nachname ist erforderlich"),
   userEmail: z.string().email("Ungültige E-Mail-Adresse"),
   userPhone: z.string().min(1, "Telefonnummer ist erforderlich"),
+  vulgo: z.string().nullable().optional(),
   comment: z.string().nullable().optional(),
   amountPledged: z.number().min(0, "Betrag ist erforderlich"),
+  isPublic: z.boolean().default(false),
 });
 
 export type InsertProduct = z.infer<typeof insertProductSchema>;
