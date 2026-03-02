@@ -105,7 +105,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
 
   return (
     <Dialog open={open} onOpenChange={() => handleClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         {showSuccess ? (
           <div className="flex flex-col items-center text-center py-6 gap-5">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">

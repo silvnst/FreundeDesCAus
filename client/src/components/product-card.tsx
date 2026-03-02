@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingBag, Gift, Infinity, User } from "lucide-react";
+import { Gift, Infinity, User } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -45,12 +45,6 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     return `${product.price} CHF`;
   };
 
-  const stockLabel = () => {
-    if (!product.isLimited) return null;
-    if (isSoldOut) return "Ausverkauft";
-    return `${product.currentStock}/${product.maxStock} verfügbar`;
-  };
-
   const stockPercentage = product.isLimited
     ? (product.currentStock / product.maxStock) * 100
     : 100;
@@ -88,26 +82,21 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
 
         <div className="mt-auto pt-4 flex flex-col gap-3">
           {product.isLimited && (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Badge variant={isSoldOut ? "destructive" : "secondary"} className="text-xs" data-testid={`badge-stock-${product.id}`}>
-                  {isSoldOut ? (
-                    stockLabel()
-                  ) : (
-                    <span className="flex items-center gap-1">
-                      <ShoppingBag className="w-3 h-3" />
-                      {stockLabel()}
-                    </span>
-                  )}
-                </Badge>
+            isSoldOut ? (
+              <Badge variant="destructive" className="text-xs" data-testid={`badge-stock-${product.id}`}>
+                Ausverkauft
+              </Badge>
+            ) : (
+              <div className="flex items-center gap-2" data-testid={`progress-stock-${product.id}`}>
+                <div className="flex-1 bg-muted rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${progressBarClass()}`}
+                    style={{ width: `${stockPercentage}%` }}
+                  />
+                </div>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">{product.currentStock}/{product.maxStock}</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden" data-testid={`progress-stock-${product.id}`}>
-                <div
-                  className={`h-full rounded-full transition-all ${progressBarClass()}`}
-                  style={{ width: `${stockPercentage}%` }}
-                />
-              </div>
-            </div>
+            )
           )}
 
           {!product.isLimited && (
