@@ -129,9 +129,12 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
 
           {supporters && supporters.length > 0 && (
             <div
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-1.5 items-center"
               data-testid={`supporters-${product.id}`}
             >
+              <span className="text-xs text-muted-foreground font-medium" data-testid={`label-supporters-${product.id}`}>
+                Unterstützer:
+              </span>
               {supporters.map((name, i) => (
                 <span
                   key={i}
