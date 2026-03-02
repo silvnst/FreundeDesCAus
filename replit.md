@@ -39,8 +39,11 @@ Uses nodemailer with SMTP. Set these env vars: `SMTP_HOST`, `SMTP_PORT`, `SMTP_U
 - Added "Freunde des CAus" benefits section and thank-you success view
 - Added Vulgo field and isPublic checkbox to orders (schema, checkout form, admin panel)
 - Added stock progress bar on product cards (color-coded: green/yellow/red)
-- Added public supporters display (Vulgo chips) on product tiles
+- Added public supporters display (Vulgo chips) on product tiles with "Unterstützer:" label
 - Admin can toggle isPublic per order
-- Email confirmation on order creation via nodemailer
+- Email confirmation on order creation via nodemailer (configured with Mailgun SMTP)
 - All UI text converted to "Du"-form
 - Added logo_zofingia.png to homepage header
+- Added navigation: small "Admin" link in homepage footer, "Hauptseite" back button in admin header
+- Fixed variable donation: any product with null price shows amount input (min 100 CHF), regardless of limited/unlimited status
+- Updated minimatch to 10.2.4 for security
