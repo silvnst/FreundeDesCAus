@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -94,10 +95,13 @@ export default function Home() {
       </section>
 
       <footer className="border-t py-8 mt-12">
-        <div className="max-w-6xl mx-auto px-4 text-center">
+        <div className="max-w-6xl mx-auto px-4 text-center space-y-2">
           <p className="text-sm text-muted-foreground">
             CAus &mdash; Vielen Dank für deine Unterstützung.
           </p>
+          <Link href="/admin" className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors" data-testid="link-admin">
+            Admin
+          </Link>
         </div>
       </footer>
 

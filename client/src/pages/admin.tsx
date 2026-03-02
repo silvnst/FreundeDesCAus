@@ -36,7 +36,9 @@ import {
   Pencil,
   Heart,
   Loader2,
+  ArrowLeft,
 } from "lucide-react";
+import { Link } from "wouter";
 
 function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
   const [password, setPassword] = useState("");
@@ -255,10 +257,18 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
             <Heart className="h-5 w-5 text-primary" />
             <h1 className="font-serif text-xl font-bold">Admin Dashboard</h1>
           </div>
-          <Button variant="ghost" onClick={onLogout} data-testid="button-admin-logout">
-            <LogOut className="w-4 h-4 mr-1" />
-            Abmelden
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link href="/">
+              <Button variant="ghost" data-testid="button-back-to-main">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                Hauptseite
+              </Button>
+            </Link>
+            <Button variant="ghost" onClick={onLogout} data-testid="button-admin-logout">
+              <LogOut className="w-4 h-4 mr-1" />
+              Abmelden
+            </Button>
+          </div>
         </div>
       </header>
 

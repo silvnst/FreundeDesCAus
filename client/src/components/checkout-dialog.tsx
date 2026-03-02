@@ -49,7 +49,7 @@ interface CheckoutDialogProps {
 export function CheckoutDialog({ open, onOpenChange, product, customAmount }: CheckoutDialogProps) {
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
-  const amount = customAmount ?? product.price ?? 0;
+  const amount = customAmount ?? product.price ?? 100;
 
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),

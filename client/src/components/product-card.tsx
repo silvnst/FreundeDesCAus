@@ -25,7 +25,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     },
   });
 
-  const isFreeContribution = !product.isLimited && product.price === null;
+  const isFreeContribution = product.price === null;
   const isSoldOut = product.isLimited && product.currentStock <= 0;
   const isFree = product.price === 0;
 
@@ -159,14 +159,16 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                     setAmountError("");
                   }}
                   min={100}
+                  disabled={isSoldOut}
                   data-testid={`input-amount-${product.id}`}
                 />
                 <Button
                   onClick={handleFreeContribution}
+                  disabled={isSoldOut}
                   data-testid={`button-support-${product.id}`}
                 >
                   <Gift className="w-4 h-4 mr-1" />
-                  Spenden
+                  {isSoldOut ? "Ausverkauft" : "Spenden"}
                 </Button>
               </div>
               {amountError && (
