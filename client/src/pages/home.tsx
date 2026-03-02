@@ -60,15 +60,15 @@ export default function Home() {
           </p>
           <ul className="space-y-3 max-w-lg mx-auto">
             <li className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <CheckCircle className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
               <span className="text-sm leading-relaxed">Exklusiver Apéro am Donatoren-Stammtisch (Samstag am CF)</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <CheckCircle className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
               <span className="text-sm leading-relaxed">Hochwertiges Donatorengeschenk (abholbar am CF)</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+              <CheckCircle className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
               <span className="text-sm leading-relaxed">Ewiger Dank und maximale Steilheit des CAus</span>
             </li>
           </ul>

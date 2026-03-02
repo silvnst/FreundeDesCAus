@@ -51,21 +51,26 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     return `${product.currentStock}/${product.maxStock} verfügbar`;
   };
 
-  const stockBadgeVariant = () => {
-    if (isSoldOut) return "destructive" as const;
-    return "secondary" as const;
-  };
-
   const stockPercentage = product.isLimited
     ? (product.currentStock / product.maxStock) * 100
     : 100;
 
+  const progressBarClass = () => {
+    if (stockPercentage > 50) return "bg-primary/30";
+    if (stockPercentage > 20) return "bg-primary/60";
+    return "bg-primary";
+  };
+
   return (
     <Card
-      className={`flex flex-col transition-opacity ${isSoldOut ? "opacity-60" : ""}`}
+      className={`flex flex-col transition-all duration-200 ${
+        isSoldOut
+          ? "opacity-50 grayscale-[30%]"
+          : "hover:border-primary/20 hover:shadow-md"
+      }`}
       data-testid={`card-product-${product.id}`}
     >
-      <CardContent className="flex flex-col flex-1 p-5 gap-3">
+      <CardContent className="flex flex-col flex-1 p-6 gap-3">
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <h3 className="font-serif text-lg font-bold leading-snug flex-1" data-testid={`text-title-${product.id}`}>
             {product.title}
@@ -81,11 +86,11 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
           </p>
         )}
 
-        <div className="mt-auto pt-3 flex flex-col gap-3">
+        <div className="mt-auto pt-4 flex flex-col gap-3">
           {product.isLimited && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <Badge variant={stockBadgeVariant()} className="text-xs" data-testid={`badge-stock-${product.id}`}>
+                <Badge variant={isSoldOut ? "destructive" : "secondary"} className="text-xs" data-testid={`badge-stock-${product.id}`}>
                   {isSoldOut ? (
                     stockLabel()
                   ) : (
@@ -96,15 +101,9 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                   )}
                 </Badge>
               </div>
-              <div className="w-full bg-muted rounded-full h-2 overflow-hidden" data-testid={`progress-stock-${product.id}`}>
+              <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden" data-testid={`progress-stock-${product.id}`}>
                 <div
-                  className={`h-full rounded-full transition-all ${
-                    stockPercentage > 50
-                      ? "bg-green-500"
-                      : stockPercentage > 20
-                        ? "bg-yellow-500"
-                        : "bg-destructive"
-                  }`}
+                  className={`h-full rounded-full transition-all ${progressBarClass()}`}
                   style={{ width: `${stockPercentage}%` }}
                 />
               </div>
@@ -127,7 +126,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
               {supporters.map((name, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5"
+                  className="inline-flex items-center gap-1 text-xs bg-muted text-muted-foreground rounded-full px-2.5 py-0.5"
                 >
                   <User className="w-3 h-3" />
                   {name}
