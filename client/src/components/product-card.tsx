@@ -66,38 +66,55 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     >
       <CardContent className="flex flex-col flex-1 p-6 gap-3">
         <div className="flex items-start justify-between gap-2 flex-wrap">
-          <h3 className="font-serif text-lg font-bold leading-snug flex-1" data-testid={`text-title-${product.id}`}>
+          <h3
+            className="font-serif text-lg font-bold leading-snug flex-1"
+            data-testid={`text-title-${product.id}`}
+          >
             {product.title}
           </h3>
-          <span className="font-serif text-lg font-bold text-primary whitespace-nowrap" data-testid={`text-price-${product.id}`}>
+          <span
+            className="font-serif text-lg font-bold text-primary whitespace-nowrap"
+            data-testid={`text-price-${product.id}`}
+          >
             {formatPrice()}
           </span>
         </div>
 
         {product.description && (
-          <p className="text-sm text-muted-foreground leading-relaxed" data-testid={`text-desc-${product.id}`}>
+          <p
+            className="text-sm text-muted-foreground leading-relaxed"
+            data-testid={`text-desc-${product.id}`}
+          >
             {product.description}
           </p>
         )}
 
         <div className="mt-auto pt-4 flex flex-col gap-3">
-          {product.isLimited && (
-            isSoldOut ? (
-              <Badge variant="destructive" className="text-xs" data-testid={`badge-stock-${product.id}`}>
+          {product.isLimited &&
+            (isSoldOut ? (
+              <Badge
+                variant="destructive"
+                className="text-xs"
+                data-testid={`badge-stock-${product.id}`}
+              >
                 Ausverkauft
               </Badge>
             ) : (
-              <div className="flex items-center gap-2" data-testid={`progress-stock-${product.id}`}>
+              <div
+                className="flex items-center gap-2"
+                data-testid={`progress-stock-${product.id}`}
+              >
                 <div className="flex-1 bg-muted rounded-full h-1.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${progressBarClass()}`}
                     style={{ width: `${stockPercentage}%` }}
                   />
                 </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">{product.currentStock}/{product.maxStock}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  {product.currentStock}/{product.maxStock}
+                </span>
               </div>
-            )
-          )}
+            ))}
 
           {!product.isLimited && (
             <div className="flex items-center gap-2">
@@ -111,7 +128,10 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
           )}
 
           {supporters && supporters.length > 0 && (
-            <div className="flex flex-wrap gap-1.5" data-testid={`supporters-${product.id}`}>
+            <div
+              className="flex flex-wrap gap-1.5"
+              data-testid={`supporters-${product.id}`}
+            >
               {supporters.map((name, i) => (
                 <span
                   key={i}
@@ -147,7 +167,12 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                 </Button>
               </div>
               {amountError && (
-                <p className="text-xs text-destructive" data-testid={`text-error-${product.id}`}>{amountError}</p>
+                <p
+                  className="text-xs text-destructive"
+                  data-testid={`text-error-${product.id}`}
+                >
+                  {amountError}
+                </p>
               )}
             </div>
           ) : (
