@@ -43,7 +43,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
 
   const handleFreeContribution = () => {
     const amount = parseInt(customAmount);
-    if (isNaN(amount) || amount < 100) {
+    if (isNaN(amount) || amount < 50) {
       setAmountError(t("minAmount"));
       return;
     }
@@ -208,7 +208,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                     setCustomAmount(e.target.value);
                     setAmountError("");
                   }}
-                  min={100}
+                  min={50}
                   disabled={isSoldOut}
                   data-testid={`input-amount-${product.id}`}
                 />

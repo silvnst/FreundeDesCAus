@@ -47,8 +47,8 @@ export async function registerRoutes(
       return res.status(400).json({ message: "Dieses Produkt ist ausverkauft" });
     }
 
-    if (product.price === null && parsed.data.amountPledged < 100) {
-      return res.status(400).json({ message: "Mindestbetrag: 100 CHF" });
+    if (product.price === null && parsed.data.amountPledged < 50) {
+      return res.status(400).json({ message: "Mindestbetrag: 50 CHF" });
     }
 
     const decremented = await storage.decrementStock(parsed.data.productId);
