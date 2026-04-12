@@ -130,7 +130,7 @@ export default function Home() {
                       className="font-bold text-foreground"
                       data-testid="text-stats-pledged"
                     >
-                      {stats.totalPledged.toLocaleString("de-CH")}
+                      {stats.totalPledged.toLocaleString(lang === "fr" ? "fr-CH" : "de-CH")}
                     </strong>{" "}
                     <span className="text-muted-foreground">
                       {t("statsPledged")}
