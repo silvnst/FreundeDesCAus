@@ -205,9 +205,9 @@ export default function Home() {
         )}
 
         <div className="mt-10 max-w-2xl mx-auto" data-testid="section-video">
-          <p className="text-center text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wide">
+          <h3 className="text-center text-sm font-semibold text-muted-foreground mb-3 tracking-wide">
             {t("causIntroBtn")}
-          </p>
+          </h3>
           <div className="aspect-video rounded-xl overflow-hidden shadow-lg border border-border/30">
             <iframe
               src="https://www.youtube.com/embed/UvAum-MQOgo"
@@ -225,7 +225,11 @@ export default function Home() {
               rel="noopener noreferrer"
               data-testid="link-caus-website"
             >
-              <Button variant="outline" className="gap-2" data-testid="button-caus-website">
+              <Button
+                variant="outline"
+                className="gap-2"
+                data-testid="button-caus-website"
+              >
                 <ExternalLink className="w-4 h-4" />
                 {t("causWebsiteLink")}
               </Button>
@@ -247,7 +251,11 @@ export default function Home() {
             href="mailto:silvan.stoeckli2@gmail.com"
             data-testid="link-sponsor-email"
           >
-            <Button variant="outline" className="rounded-full gap-2" data-testid="button-sponsor-cta">
+            <Button
+              variant="outline"
+              className="rounded-full gap-2"
+              data-testid="button-sponsor-cta"
+            >
               <Mail className="w-4 h-4" />
               {t("sponsorCtaBtn")}
             </Button>
