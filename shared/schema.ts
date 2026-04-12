@@ -13,6 +13,7 @@ export const products = pgTable("products", {
   maxStock: integer("max_stock").notNull(),
   currentStock: integer("current_stock").notNull(),
   isLimited: boolean("is_limited").notNull().default(true),
+  isAmountPublic: boolean("is_amount_public").notNull().default(true),
 });
 
 export const orders = pgTable("orders", {
@@ -26,7 +27,6 @@ export const orders = pgTable("orders", {
   comment: text("comment"),
   amountPledged: integer("amount_pledged").notNull(),
   isPublic: boolean("is_public").notNull().default(true),
-  isAmountPublic: boolean("is_amount_public").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

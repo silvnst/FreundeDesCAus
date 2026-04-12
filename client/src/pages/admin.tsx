@@ -488,21 +488,22 @@ function AdminDashboard({
     },
   });
 
-  const toggleAmountPublicMutation = useMutation({
+  const toggleProductAmountMutation = useMutation({
     mutationFn: async ({
-      orderId,
+      productId,
       isAmountPublic,
     }: {
-      orderId: number;
+      productId: number;
       isAmountPublic: boolean;
     }) => {
-      return apiRequest("PATCH", `/api/admin/orders/${orderId}`, {
+      return apiRequest("PATCH", `/api/admin/products/${productId}`, {
         password: adminPassword,
         isAmountPublic,
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
       queryClient.invalidateQueries({
         predicate: (query) => {
           const key = query.queryKey;
@@ -620,7 +621,6 @@ function AdminDashboard({
                           <TableHead>{t("adminColAmount")}</TableHead>
                           <TableHead>{t("adminColComment")}</TableHead>
                           <TableHead>{t("adminColPublic")}</TableHead>
-                          <TableHead>{t("adminColAmountPublic")}</TableHead>
                           <TableHead></TableHead>
                         </TableRow>
                       </TableHeader>
@@ -668,18 +668,6 @@ function AdminDashboard({
                                   });
                                 }}
                                 data-testid={`checkbox-public-${order.id}`}
-                              />
-                            </TableCell>
-                            <TableCell>
-                              <Checkbox
-                                checked={order.isAmountPublic}
-                                onCheckedChange={(checked) => {
-                                  toggleAmountPublicMutation.mutate({
-                                    orderId: order.id,
-                                    isAmountPublic: !!checked,
-                                  });
-                                }}
-                                data-testid={`checkbox-amount-public-${order.id}`}
                               />
                             </TableCell>
                             <TableCell>
@@ -732,6 +720,7 @@ function AdminDashboard({
                           <TableHead>{t("adminColPrice")}</TableHead>
                           <TableHead>{t("adminColStock")}</TableHead>
                           <TableHead>{t("adminColLimited")}</TableHead>
+                          <TableHead>{t("adminColAmountPublic")}</TableHead>
                           <TableHead>{t("adminColActions")}</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -754,6 +743,18 @@ function AdminDashboard({
                             </TableCell>
                             <TableCell>
                               {product.isLimited ? t("adminYes") : t("adminNo")}
+                            </TableCell>
+                            <TableCell>
+                              <Checkbox
+                                checked={product.isAmountPublic}
+                                onCheckedChange={(checked) => {
+                                  toggleProductAmountMutation.mutate({
+                                    productId: product.id,
+                                    isAmountPublic: !!checked,
+                                  });
+                                }}
+                                data-testid={`checkbox-amount-public-${product.id}`}
+                              />
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-1">

@@ -4,7 +4,8 @@ import type { Product } from "@shared/schema";
 import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Gift, Star, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Gift, Star, Users, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/language";
 
@@ -209,6 +210,19 @@ export default function Home() {
               className="w-full h-full"
               data-testid="iframe-caus-video"
             />
+          </div>
+          <div className="flex justify-center mt-5">
+            <a
+              href="https://daraschine.github.io/CAus_26_27/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-caus-website"
+            >
+              <Button variant="outline" className="gap-2" data-testid="button-caus-website">
+                <ExternalLink className="w-4 h-4" />
+                {t("causWebsiteLink")}
+              </Button>
+            </a>
           </div>
         </div>
       </section>

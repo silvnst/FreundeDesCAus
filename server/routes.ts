@@ -153,12 +153,11 @@ export async function registerRoutes(
       return res.status(401).json({ message: "Nicht autorisiert" });
     }
     const id = parseInt(req.params.id);
-    const { isPublic, isAmountPublic } = req.body;
-    const update: { isPublic?: boolean; isAmountPublic?: boolean } = {};
+    const { isPublic } = req.body;
+    const update: { isPublic?: boolean } = {};
     if (typeof isPublic === "boolean") update.isPublic = isPublic;
-    if (typeof isAmountPublic === "boolean") update.isAmountPublic = isAmountPublic;
     if (Object.keys(update).length === 0) {
-      return res.status(400).json({ message: "isPublic oder isAmountPublic muss gesetzt sein" });
+      return res.status(400).json({ message: "isPublic muss gesetzt sein" });
     }
     const order = await storage.updateOrder(id, update);
     if (!order) {
