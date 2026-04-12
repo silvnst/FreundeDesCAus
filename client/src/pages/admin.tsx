@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,6 +38,7 @@ import {
   Heart,
   Loader2,
   ArrowLeft,
+  Trash2,
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -69,7 +71,12 @@ function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
               <Lock className="w-6 h-6 text-primary" />
             </div>
-            <h1 className="font-serif text-xl font-bold" data-testid="text-admin-login-title">Admin Login</h1>
+            <h1
+              className="font-serif text-xl font-bold"
+              data-testid="text-admin-login-title"
+            >
+              Admin Login
+            </h1>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -83,8 +90,17 @@ function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
                 data-testid="input-admin-password"
               />
             </div>
-            {error && <p className="text-sm text-destructive" data-testid="text-admin-error">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading} data-testid="button-admin-login">
+            {error && (
+              <p className="text-sm text-destructive" data-testid="text-admin-error">
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={loading}
+              data-testid="button-admin-login"
+            >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Anmelden"}
             </Button>
           </form>
@@ -110,7 +126,9 @@ function EditProductDialog({
   const [price, setPrice] = useState(product?.price?.toString() ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [maxStock, setMaxStock] = useState(product?.maxStock?.toString() ?? "1");
-  const [currentStock, setCurrentStock] = useState(product?.currentStock?.toString() ?? "1");
+  const [currentStock, setCurrentStock] = useState(
+    product?.currentStock?.toString() ?? "1"
+  );
   const [isLimited, setIsLimited] = useState(product?.isLimited ?? true);
   const isNew = !product;
 
@@ -125,9 +143,15 @@ function EditProductDialog({
         isLimited,
       };
       if (isNew) {
-        return apiRequest("POST", "/api/admin/products", { ...body, password: adminPassword });
+        return apiRequest("POST", "/api/admin/products", {
+          ...body,
+          password: adminPassword,
+        });
       }
-      return apiRequest("PATCH", `/api/admin/products/${product!.id}`, { ...body, password: adminPassword });
+      return apiRequest("PATCH", `/api/admin/products/${product!.id}`, {
+        ...body,
+        password: adminPassword,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
@@ -144,38 +168,84 @@ function EditProductDialog({
     <Dialog open={open} onOpenChange={() => onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif">{isNew ? "Neues Produkt" : "Produkt bearbeiten"}</DialogTitle>
-          <DialogDescription>{isNew ? "Erstelle ein neues Unterstützungs-Angebot." : "Bearbeite die Produktdetails."}</DialogDescription>
+          <DialogTitle className="font-serif">
+            {isNew ? "Neues Produkt" : "Produkt bearbeiten"}
+          </DialogTitle>
+          <DialogDescription>
+            {isNew
+              ? "Erstelle ein neues Unterstützungs-Angebot."
+              : "Bearbeite die Produktdetails."}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
             <Label>Titel</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} data-testid="input-edit-title" />
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              data-testid="input-edit-title"
+            />
           </div>
           <div>
             <Label>Preis (CHF, leer für variabel)</Label>
-            <Input type="number" value={price} onChange={(e) => setPrice(e.target.value)} data-testid="input-edit-price" />
+            <Input
+              type="number"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              data-testid="input-edit-price"
+            />
           </div>
           <div>
             <Label>Beschreibung</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="resize-none" data-testid="input-edit-desc" />
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="resize-none"
+              data-testid="input-edit-desc"
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Max. Bestand</Label>
-              <Input type="number" value={maxStock} onChange={(e) => setMaxStock(e.target.value)} data-testid="input-edit-max-stock" />
+              <Input
+                type="number"
+                value={maxStock}
+                onChange={(e) => setMaxStock(e.target.value)}
+                data-testid="input-edit-max-stock"
+              />
             </div>
             <div>
               <Label>Aktueller Bestand</Label>
-              <Input type="number" value={currentStock} onChange={(e) => setCurrentStock(e.target.value)} data-testid="input-edit-current-stock" />
+              <Input
+                type="number"
+                value={currentStock}
+                onChange={(e) => setCurrentStock(e.target.value)}
+                data-testid="input-edit-current-stock"
+              />
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Checkbox checked={isLimited} onCheckedChange={(v) => setIsLimited(!!v)} id="limited" data-testid="checkbox-limited" />
-            <Label htmlFor="limited" className="cursor-pointer">Begrenzt verfügbar</Label>
+            <Checkbox
+              checked={isLimited}
+              onCheckedChange={(v) => setIsLimited(!!v)}
+              id="limited"
+              data-testid="checkbox-limited"
+            />
+            <Label htmlFor="limited" className="cursor-pointer">
+              Begrenzt verfügbar
+            </Label>
           </div>
-          <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="w-full" data-testid="button-save-product">
-            {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Speichern"}
+          <Button
+            onClick={() => mutation.mutate()}
+            disabled={mutation.isPending}
+            className="w-full"
+            data-testid="button-save-product"
+          >
+            {mutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              "Speichern"
+            )}
           </Button>
         </div>
       </DialogContent>
@@ -183,11 +253,59 @@ function EditProductDialog({
   );
 }
 
-function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; onLogout: () => void }) {
+function ConfirmDeleteDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  description,
+  isPending,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  description: string;
+  isPending: boolean;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={() => onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="font-serif">{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose} data-testid="button-cancel-delete">
+            Abbrechen
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={onConfirm}
+            disabled={isPending}
+            data-testid="button-confirm-delete"
+          >
+            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Löschen"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AdminDashboard({
+  adminPassword,
+  onLogout,
+}: {
+  adminPassword: string;
+  onLogout: () => void;
+}) {
   const { toast } = useToast();
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [newProductOpen, setNewProductOpen] = useState(false);
+  const [deleteProductId, setDeleteProductId] = useState<number | null>(null);
+  const [deleteOrderId, setDeleteOrderId] = useState<number | null>(null);
 
   const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/admin/products"],
@@ -200,7 +318,9 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
     },
   });
 
-  const { data: orders, isLoading: ordersLoading } = useQuery<(Order & { productTitle: string })[]>({
+  const { data: orders, isLoading: ordersLoading } = useQuery<
+    (Order & { productTitle: string })[]
+  >({
     queryKey: ["/api/admin/orders"],
     queryFn: async () => {
       const res = await fetch("/api/admin/orders", {
@@ -213,7 +333,9 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
 
   const resetMutation = useMutation({
     mutationFn: async (productId: number) => {
-      return apiRequest("POST", `/api/admin/products/${productId}/reset`, { password: adminPassword });
+      return apiRequest("POST", `/api/admin/products/${productId}/reset`, {
+        password: adminPassword,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
@@ -225,8 +347,55 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
     },
   });
 
+  const deleteProductMutation = useMutation({
+    mutationFn: async (productId: number) => {
+      const res = await fetch(`/api/admin/products/${productId}`, {
+        method: "DELETE",
+        headers: { "x-admin-password": adminPassword },
+      });
+      if (!res.ok) throw new Error("Fehler beim Löschen");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      toast({ title: "Produkt gelöscht" });
+      setDeleteProductId(null);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (orderId: number) => {
+      const res = await fetch(`/api/admin/orders/${orderId}`, {
+        method: "DELETE",
+        headers: { "x-admin-password": adminPassword },
+      });
+      if (!res.ok) throw new Error("Fehler beim Löschen");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      toast({ title: "Bestellung gelöscht" });
+      setDeleteOrderId(null);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+    },
+  });
+
   const togglePublicMutation = useMutation({
-    mutationFn: async ({ orderId, isPublic }: { orderId: number; isPublic: boolean }) => {
+    mutationFn: async ({
+      orderId,
+      isPublic,
+    }: {
+      orderId: number;
+      isPublic: boolean;
+    }) => {
       return apiRequest("PATCH", `/api/admin/orders/${orderId}`, {
         password: adminPassword,
         isPublic,
@@ -235,10 +404,16 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      queryClient.invalidateQueries({ predicate: (query) => {
-        const key = query.queryKey;
-        return Array.isArray(key) && key[0] === "/api/products" && key[2] === "supporters";
-      }});
+      queryClient.invalidateQueries({
+        predicate: (query) => {
+          const key = query.queryKey;
+          return (
+            Array.isArray(key) &&
+            key[0] === "/api/products" &&
+            key[2] === "supporters"
+          );
+        },
+      });
       toast({ title: "Sichtbarkeit aktualisiert" });
     },
     onError: (err: Error) => {
@@ -246,7 +421,8 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
     },
   });
 
-  const totalPledged = orders?.reduce((sum, o) => sum + o.amountPledged, 0) ?? 0;
+  const totalPledged =
+    orders?.reduce((sum, o) => sum + o.amountPledged, 0) ?? 0;
   const totalOrders = orders?.length ?? 0;
 
   return (
@@ -264,7 +440,11 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                 Hauptseite
               </Button>
             </Link>
-            <Button variant="ghost" onClick={onLogout} data-testid="button-admin-logout">
+            <Button
+              variant="ghost"
+              onClick={onLogout}
+              data-testid="button-admin-logout"
+            >
               <LogOut className="w-4 h-4 mr-1" />
               Abmelden
             </Button>
@@ -276,14 +456,28 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           <Card>
             <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground mb-1">Gesamtbetrag zugesagt</p>
-              <p className="font-serif text-2xl font-bold text-primary" data-testid="text-total-pledged">{totalPledged} CHF</p>
+              <p className="text-sm text-muted-foreground mb-1">
+                Gesamtbetrag zugesagt
+              </p>
+              <p
+                className="font-serif text-2xl font-bold text-primary"
+                data-testid="text-total-pledged"
+              >
+                {totalPledged} CHF
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground mb-1">Gesamtbestellungen</p>
-              <p className="font-serif text-2xl font-bold" data-testid="text-total-orders">{totalOrders}</p>
+              <p className="text-sm text-muted-foreground mb-1">
+                Gesamtbestellungen
+              </p>
+              <p
+                className="font-serif text-2xl font-bold"
+                data-testid="text-total-orders"
+              >
+                {totalOrders}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -304,7 +498,9 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
             <Card>
               <CardContent className="p-0">
                 {ordersLoading ? (
-                  <div className="p-8 text-center text-muted-foreground">Laden...</div>
+                  <div className="p-8 text-center text-muted-foreground">
+                    Laden...
+                  </div>
                 ) : orders && orders.length > 0 ? (
                   <div className="overflow-x-auto">
                     <Table>
@@ -319,23 +515,46 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                           <TableHead>Betrag</TableHead>
                           <TableHead>Kommentar</TableHead>
                           <TableHead>Öffentlich</TableHead>
+                          <TableHead></TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {orders.map((order) => (
-                          <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
+                          <TableRow
+                            key={order.id}
+                            data-testid={`row-order-${order.id}`}
+                          >
                             <TableCell className="text-sm whitespace-nowrap">
-                              {new Date(order.createdAt).toLocaleDateString("de-CH")}
+                              {new Date(order.createdAt).toLocaleDateString(
+                                "de-CH"
+                              )}
                             </TableCell>
-                            <TableCell className="font-medium whitespace-nowrap">{order.firstName} {order.lastName}</TableCell>
-                            <TableCell className="text-sm">{order.vulgo || "—"}</TableCell>
-                            <TableCell className="text-sm">{order.userEmail}</TableCell>
-                            <TableCell className="text-sm whitespace-nowrap">{order.userPhone}</TableCell>
+                            <TableCell className="font-medium whitespace-nowrap">
+                              {order.firstName} {order.lastName}
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              {order.vulgo || "—"}
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              {order.userEmail || "—"}
+                            </TableCell>
+                            <TableCell className="text-sm whitespace-nowrap">
+                              {order.userPhone}
+                            </TableCell>
                             <TableCell>
-                              <Badge variant="secondary" className="text-xs">{order.productTitle}</Badge>
+                              <Badge
+                                variant="secondary"
+                                className="text-xs"
+                              >
+                                {order.productTitle}
+                              </Badge>
                             </TableCell>
-                            <TableCell className="font-medium whitespace-nowrap">{order.amountPledged} CHF</TableCell>
-                            <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">{order.comment || "—"}</TableCell>
+                            <TableCell className="font-medium whitespace-nowrap">
+                              {order.amountPledged} CHF
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
+                              {order.comment || "—"}
+                            </TableCell>
                             <TableCell>
                               <Checkbox
                                 checked={order.isPublic}
@@ -347,6 +566,17 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                                 }}
                                 data-testid={`checkbox-public-${order.id}`}
                               />
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                onClick={() => setDeleteOrderId(order.id)}
+                                data-testid={`button-delete-order-${order.id}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -364,7 +594,10 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
 
           <TabsContent value="products">
             <div className="mb-4">
-              <Button onClick={() => setNewProductOpen(true)} data-testid="button-add-product">
+              <Button
+                onClick={() => setNewProductOpen(true)}
+                data-testid="button-add-product"
+              >
                 <Plus className="w-4 h-4 mr-1" />
                 Neues Produkt
               </Button>
@@ -372,7 +605,9 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
             <Card>
               <CardContent className="p-0">
                 {productsLoading ? (
-                  <div className="p-8 text-center text-muted-foreground">Laden...</div>
+                  <div className="p-8 text-center text-muted-foreground">
+                    Laden...
+                  </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
@@ -387,17 +622,33 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                       </TableHeader>
                       <TableBody>
                         {products?.map((product) => (
-                          <TableRow key={product.id} data-testid={`row-product-${product.id}`}>
-                            <TableCell className="font-medium">{product.title}</TableCell>
-                            <TableCell>{product.price !== null ? `${product.price} CHF` : "Variabel"}</TableCell>
-                            <TableCell>{product.currentStock}/{product.maxStock}</TableCell>
-                            <TableCell>{product.isLimited ? "Ja" : "Nein"}</TableCell>
+                          <TableRow
+                            key={product.id}
+                            data-testid={`row-product-${product.id}`}
+                          >
+                            <TableCell className="font-medium">
+                              {product.title}
+                            </TableCell>
+                            <TableCell>
+                              {product.price !== null
+                                ? `${product.price} CHF`
+                                : "Variabel"}
+                            </TableCell>
+                            <TableCell>
+                              {product.currentStock}/{product.maxStock}
+                            </TableCell>
+                            <TableCell>
+                              {product.isLimited ? "Ja" : "Nein"}
+                            </TableCell>
                             <TableCell>
                               <div className="flex gap-1">
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  onClick={() => { setEditProduct(product); setEditOpen(true); }}
+                                  onClick={() => {
+                                    setEditProduct(product);
+                                    setEditOpen(true);
+                                  }}
                                   data-testid={`button-edit-${product.id}`}
                                 >
                                   <Pencil className="w-4 h-4" />
@@ -405,10 +656,23 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  onClick={() => resetMutation.mutate(product.id)}
+                                  onClick={() =>
+                                    resetMutation.mutate(product.id)
+                                  }
                                   data-testid={`button-reset-${product.id}`}
                                 >
                                   <RotateCcw className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                  onClick={() =>
+                                    setDeleteProductId(product.id)
+                                  }
+                                  data-testid={`button-delete-${product.id}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
                                 </Button>
                               </div>
                             </TableCell>
@@ -428,7 +692,10 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
         <EditProductDialog
           product={editProduct}
           open={editOpen}
-          onClose={() => { setEditOpen(false); setEditProduct(null); }}
+          onClose={() => {
+            setEditOpen(false);
+            setEditProduct(null);
+          }}
           adminPassword={adminPassword}
         />
       )}
@@ -441,6 +708,29 @@ function AdminDashboard({ adminPassword, onLogout }: { adminPassword: string; on
           adminPassword={adminPassword}
         />
       )}
+
+      <ConfirmDeleteDialog
+        open={deleteProductId !== null}
+        onClose={() => setDeleteProductId(null)}
+        onConfirm={() =>
+          deleteProductId !== null &&
+          deleteProductMutation.mutate(deleteProductId)
+        }
+        title="Produkt löschen"
+        description="Dieses Produkt und alle zugehörigen Bestellungen werden unwiderruflich gelöscht. Bist du sicher?"
+        isPending={deleteProductMutation.isPending}
+      />
+
+      <ConfirmDeleteDialog
+        open={deleteOrderId !== null}
+        onClose={() => setDeleteOrderId(null)}
+        onConfirm={() =>
+          deleteOrderId !== null && deleteOrderMutation.mutate(deleteOrderId)
+        }
+        title="Bestellung löschen"
+        description="Diese Bestellung wird unwiderruflich gelöscht. Der Bestand des Produkts wird wiederhergestellt. Bist du sicher?"
+        isPending={deleteOrderMutation.isPending}
+      />
     </div>
   );
 }
@@ -452,5 +742,10 @@ export default function Admin() {
     return <AdminLogin onLogin={setAdminPassword} />;
   }
 
-  return <AdminDashboard adminPassword={adminPassword} onLogout={() => setAdminPassword(null)} />;
+  return (
+    <AdminDashboard
+      adminPassword={adminPassword}
+      onLogout={() => setAdminPassword(null)}
+    />
+  );
 }

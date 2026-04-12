@@ -26,15 +26,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle, Loader2, Heart, ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 
 const checkoutSchema = z.object({
   firstName: z.string().min(1, "Vorname ist erforderlich"),
   lastName: z.string().min(1, "Nachname ist erforderlich"),
-  userEmail: z.string().email("Ungültige E-Mail-Adresse"),
   userPhone: z.string().min(1, "Telefonnummer ist erforderlich"),
+  userEmail: z.string().email("Ungültige E-Mail-Adresse").optional().or(z.literal("")),
   vulgo: z.string().optional(),
   comment: z.string().optional(),
-  isPublic: z.boolean().default(false),
+  isAnonymous: z.boolean().default(false),
 });
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
@@ -47,25 +48,26 @@ interface CheckoutDialogProps {
 }
 
 export function CheckoutDialog({ open, onOpenChange, product, customAmount }: CheckoutDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
+
   const isFreeContribution = product.price === null;
-  // For variable-price products the card always passes customAmount; fixed-price uses product.price
   const amount = isFreeContribution ? (customAmount ?? 0) : (product.price ?? 0);
   const displayAmount = isFreeContribution
     ? (customAmount !== undefined ? `${customAmount} CHF` : "ab 100 CHF")
-    : (product.price === 0 ? "Gratis" : `${product.price} CHF`);
+    : (product.price === 0 ? t("free") : `${product.price} CHF`);
 
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
-      userEmail: "",
       userPhone: "",
+      userEmail: "",
       vulgo: "",
       comment: "",
-      isPublic: false,
+      isAnonymous: false,
     },
   });
 
@@ -75,18 +77,19 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
         productId: product.id,
         firstName: data.firstName,
         lastName: data.lastName,
-        userEmail: data.userEmail,
+        userEmail: data.userEmail || "",
         userPhone: data.userPhone,
         vulgo: data.vulgo || null,
         comment: data.comment || null,
         amountPledged: amount,
-        isPublic: data.isPublic,
+        isPublic: !data.isAnonymous,
       });
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products", product.id, "supporters"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products", product.id, "leaderboard"] });
       form.reset();
       setShowSuccess(true);
     },
@@ -117,47 +120,77 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
               <Heart className="w-8 h-8 text-primary" />
             </div>
             <div className="space-y-2">
-              <h2 className="font-serif text-2xl font-bold" data-testid="text-thankyou-title">
-                Herzlichen Dank, Farbenbruder!
+              <h2
+                className="font-serif text-2xl font-bold"
+                data-testid="text-thankyou-title"
+              >
+                {t("thankYouTitle")}
               </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed max-w-sm mx-auto" data-testid="text-thankyou-body">
-                Deine Unterstützung wurde registriert. Wir freuen uns, dich als Freund des CAus begrüssen zu dürfen. Du erhältst in Kürze weitere Informationen.
+              <p
+                className="text-muted-foreground text-sm leading-relaxed max-w-sm mx-auto"
+                data-testid="text-thankyou-body"
+              >
+                {t("thankYouBody")}
               </p>
             </div>
-            <Button onClick={handleClose} className="mt-2" data-testid="button-back-to-overview">
+            <Button
+              onClick={handleClose}
+              className="mt-2"
+              data-testid="button-back-to-overview"
+            >
               <ArrowLeft className="w-4 h-4 mr-1" />
-              Zurück zur Übersicht
+              {t("backToOverview")}
             </Button>
           </div>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-serif text-xl" data-testid="text-checkout-title">
-                Unterstützung bestätigen
+              <DialogTitle
+                className="font-serif text-xl"
+                data-testid="text-checkout-title"
+              >
+                {t("checkoutTitle")}
               </DialogTitle>
               <DialogDescription data-testid="text-checkout-desc">
-                Fülle das Formular aus, um deine Unterstützung verbindlich zuzusagen.
+                {t("checkoutDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="rounded-md bg-muted p-4 mb-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="font-medium text-sm" data-testid="text-checkout-product">{product.title}</span>
-                <span className="font-serif font-bold text-primary" data-testid="text-checkout-amount">{displayAmount}</span>
+                <span
+                  className="font-medium text-sm"
+                  data-testid="text-checkout-product"
+                >
+                  {product.title}
+                </span>
+                <span
+                  className="font-serif font-bold text-primary"
+                  data-testid="text-checkout-amount"
+                >
+                  {displayAmount}
+                </span>
               </div>
             </div>
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <FormField
                     control={form.control}
                     name="firstName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Vorname</FormLabel>
+                        <FormLabel>{t("firstName")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Max" {...field} data-testid="input-first-name" />
+                          <Input
+                            placeholder="Max"
+                            {...field}
+                            data-testid="input-first-name"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -168,9 +201,13 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                     name="lastName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nachname</FormLabel>
+                        <FormLabel>{t("lastName")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Muster" {...field} data-testid="input-last-name" />
+                          <Input
+                            placeholder="Muster"
+                            {...field}
+                            data-testid="input-last-name"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -183,23 +220,13 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                   name="vulgo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Vulgo (optional)</FormLabel>
+                      <FormLabel>{t("vulgo")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Dein Vulgo" {...field} data-testid="input-vulgo" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="userEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>E-Mail</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="max@beispiel.ch" {...field} data-testid="input-email" />
+                        <Input
+                          placeholder="Dein Vulgo"
+                          {...field}
+                          data-testid="input-vulgo"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -211,9 +238,33 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                   name="userPhone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Telefon</FormLabel>
+                      <FormLabel>{t("phone")}</FormLabel>
                       <FormControl>
-                        <Input type="tel" placeholder="+41 79 123 45 67" {...field} data-testid="input-phone" />
+                        <Input
+                          type="tel"
+                          placeholder="+41 79 123 45 67"
+                          {...field}
+                          data-testid="input-phone"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="userEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("email")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder="max@beispiel.ch"
+                          {...field}
+                          data-testid="input-email"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,10 +276,10 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                   name="comment"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Kommentar (optional)</FormLabel>
+                      <FormLabel>{t("comment")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Deine Nachricht..."
+                          placeholder="..."
                           className="resize-none"
                           {...field}
                           data-testid="input-comment"
@@ -241,18 +292,18 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
 
                 <FormField
                   control={form.control}
-                  name="isPublic"
+                  name="isAnonymous"
                   render={({ field }) => (
                     <FormItem className="flex items-start gap-3 space-y-0">
                       <FormControl>
                         <Checkbox
                           checked={field.value}
                           onCheckedChange={field.onChange}
-                          data-testid="checkbox-is-public"
+                          data-testid="checkbox-anonymous"
                         />
                       </FormControl>
                       <FormLabel className="text-sm font-normal leading-snug cursor-pointer">
-                        Öffentlich als Unterstützer anzeigen (dein Vulgo wird auf der Produktkarte sichtbar)
+                        {t("stayAnonymous")}
                       </FormLabel>
                     </FormItem>
                   )}
@@ -267,12 +318,12 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                   {mutation.isPending ? (
                     <span className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Wird gesendet...
+                      {t("sending")}
                     </span>
                   ) : (
                     <span className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4" />
-                      Verbindlich zusagen
+                      {t("submit")}
                     </span>
                   )}
                 </Button>

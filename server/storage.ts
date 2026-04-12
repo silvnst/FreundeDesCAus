@@ -100,22 +100,12 @@ export class DatabaseStorage implements IStorage {
   async deleteOrder(id: number): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
     if (!order) return undefined;
-    if (order.isPublic === false) {
-      const product = await this.getProduct(order.productId);
-      if (product?.isLimited) {
-        await db
-          .update(products)
-          .set({ currentStock: product.currentStock + 1 })
-          .where(eq(products.id, order.productId));
-      }
-    } else {
-      const product = await this.getProduct(order.productId);
-      if (product?.isLimited) {
-        await db
-          .update(products)
-          .set({ currentStock: product.currentStock + 1 })
-          .where(eq(products.id, order.productId));
-      }
+    const product = await this.getProduct(order.productId);
+    if (product?.isLimited) {
+      await db
+        .update(products)
+        .set({ currentStock: product.currentStock + 1 })
+        .where(eq(products.id, order.productId));
     }
     const [deleted] = await db.delete(orders).where(eq(orders.id, id)).returning();
     return deleted;
@@ -133,13 +123,13 @@ export class DatabaseStorage implements IStorage {
 
   async getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]> {
     const results = await db
-      .select({ vulgo: orders.vulgo, amountPledged: orders.amountPledged, isPublic: orders.isPublic })
+      .select({ vulgo: orders.vulgo, amountPledged: orders.amountPledged })
       .from(orders)
-      .where(eq(orders.productId, productId))
+      .where(and(eq(orders.productId, productId), eq(orders.isPublic, true)))
       .orderBy(desc(orders.amountPledged));
 
     return results.slice(0, 10).map((r) => ({
-      vulgo: r.isPublic && r.vulgo ? r.vulgo : null,
+      vulgo: r.vulgo || null,
       amountPledged: r.amountPledged,
     }));
   }
