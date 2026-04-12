@@ -205,7 +205,7 @@ export default function Home() {
         )}
 
         <div className="mt-10 max-w-2xl mx-auto" data-testid="section-video">
-          <h3 className="text-center text-sm font-semibold text-muted-foreground mb-3 tracking-wide">
+          <h3 className="font-serif text-2xl font-bold mb-6 text-center">
             {t("causIntroBtn")}
           </h3>
           <div className="aspect-video rounded-xl overflow-hidden shadow-lg border border-border/30">
