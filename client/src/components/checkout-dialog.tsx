@@ -50,12 +50,13 @@ export function CheckoutDialog({
   onOpenChange,
   product,
 }: CheckoutDialogProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
 
   const isFreeContribution = product.price === null;
   const isFree = product.price === 0;
+  const displayTitle = lang === "fr" && product.titleFr ? product.titleFr : product.title;
 
   const checkoutSchema = useMemo(
     () =>
@@ -200,7 +201,7 @@ export function CheckoutDialog({
                   className="font-medium text-sm"
                   data-testid="text-checkout-product"
                 >
-                  {product.title}
+                  {displayTitle}
                 </span>
                 <span
                   className="font-serif font-bold text-primary text-base"

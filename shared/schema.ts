@@ -6,8 +6,10 @@ import { z } from "zod";
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
+  titleFr: text("title_fr"),
   price: integer("price"),
   description: text("description"),
+  descriptionFr: text("description_fr"),
   maxStock: integer("max_stock").notNull(),
   currentStock: integer("current_stock").notNull(),
   isLimited: boolean("is_limited").notNull().default(true),

@@ -133,8 +133,10 @@ function EditProductDialog({
   const { t } = useLanguage();
   const { toast } = useToast();
   const [title, setTitle] = useState(product?.title ?? "");
+  const [titleFr, setTitleFr] = useState(product?.titleFr ?? "");
   const [price, setPrice] = useState(product?.price?.toString() ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
+  const [descriptionFr, setDescriptionFr] = useState(product?.descriptionFr ?? "");
   const [maxStock, setMaxStock] = useState(product?.maxStock?.toString() ?? "1");
   const [currentStock, setCurrentStock] = useState(
     product?.currentStock?.toString() ?? "1"
@@ -146,8 +148,10 @@ function EditProductDialog({
     mutationFn: async () => {
       const body = {
         title,
+        titleFr: titleFr || null,
         price: price === "" ? null : parseInt(price),
         description: description || null,
+        descriptionFr: descriptionFr || null,
         maxStock: parseInt(maxStock),
         currentStock: parseInt(currentStock),
         isLimited,
@@ -184,7 +188,7 @@ function EditProductDialog({
 
   return (
     <Dialog open={open} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-serif">
             {isNew ? t("adminNewProductTitle") : t("adminEditProductTitle")}
@@ -194,13 +198,23 @@ function EditProductDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div>
-            <Label>{t("adminFieldTitle")}</Label>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              data-testid="input-edit-title"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>{t("adminFieldTitle")} (DE)</Label>
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                data-testid="input-edit-title"
+              />
+            </div>
+            <div>
+              <Label>{t("adminFieldTitleFr")}</Label>
+              <Input
+                value={titleFr}
+                onChange={(e) => setTitleFr(e.target.value)}
+                data-testid="input-edit-title-fr"
+              />
+            </div>
           </div>
           <div>
             <Label>{t("adminFieldPrice")}</Label>
@@ -217,7 +231,18 @@ function EditProductDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="resize-none"
+              rows={2}
               data-testid="input-edit-desc"
+            />
+          </div>
+          <div>
+            <Label>{t("adminFieldDescriptionFr")}</Label>
+            <Textarea
+              value={descriptionFr}
+              onChange={(e) => setDescriptionFr(e.target.value)}
+              className="resize-none"
+              rows={2}
+              data-testid="input-edit-desc-fr"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">

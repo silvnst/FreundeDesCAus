@@ -12,7 +12,10 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onSupport }: ProductCardProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+
+  const displayTitle = lang === "fr" && product.titleFr ? product.titleFr : product.title;
+  const displayDescription = lang === "fr" && product.descriptionFr ? product.descriptionFr : product.description;
 
   const { data: supporters } = useQuery<string[]>({
     queryKey: ["/api/products", product.id, "supporters"],
@@ -70,7 +73,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
             className="font-serif text-lg font-bold leading-snug flex-1"
             data-testid={`text-title-${product.id}`}
           >
-            {product.title}
+            {displayTitle}
           </h3>
           <span
             className="font-serif text-lg font-bold text-primary whitespace-nowrap"
@@ -80,12 +83,12 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
           </span>
         </div>
 
-        {product.description && (
+        {displayDescription && (
           <p
             className="text-sm text-muted-foreground leading-relaxed"
             data-testid={`text-desc-${product.id}`}
           >
-            {product.description}
+            {displayDescription}
           </p>
         )}
 
