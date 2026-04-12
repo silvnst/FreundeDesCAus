@@ -7,7 +7,7 @@ import {
   type InsertOrder,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, gt, sql } from "drizzle-orm";
 
 export type PublicStats = { totalOrders: number; totalPledged: number };
 
@@ -26,6 +26,7 @@ export interface IStorage {
   getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number | null }[]>;
   updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
   getStats(): Promise<PublicStats>;
+  hasRecentDuplicate(firstName: string, lastName: string, productId: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -66,33 +67,37 @@ export class DatabaseStorage implements IStorage {
   }
 
   async decrementStock(id: number): Promise<boolean> {
-    const product = await this.getProduct(id);
-    if (!product) return false;
-    if (product.isLimited && product.currentStock <= 0) return false;
-    if (product.isLimited) {
-      await db
-        .update(products)
-        .set({ currentStock: product.currentStock - 1 })
-        .where(eq(products.id, id));
-    }
-    return true;
+    // Atomic decrement for limited products: only succeeds if currentStock > 0
+    const limited = await db
+      .update(products)
+      .set({ currentStock: sql`${products.currentStock} - 1` })
+      .where(
+        and(
+          eq(products.id, id),
+          eq(products.isLimited, true),
+          gt(products.currentStock, 0),
+        ),
+      )
+      .returning();
+
+    if (limited.length > 0) return true;
+
+    // Check if product exists and is non-limited (no decrement needed)
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product ? !product.isLimited : false;
   }
 
   async getOrders(): Promise<(Order & { productTitle: string })[]> {
-    const allOrders = await db
+    const rows = await db
       .select()
       .from(orders)
+      .leftJoin(products, eq(orders.productId, products.id))
       .orderBy(desc(orders.createdAt));
 
-    const result = [];
-    for (const order of allOrders) {
-      const product = await this.getProduct(order.productId);
-      result.push({
-        ...order,
-        productTitle: product?.title ?? "Unbekannt",
-      });
-    }
-    return result;
+    return rows.map(({ orders: o, products: p }) => ({
+      ...o,
+      productTitle: p?.title ?? "Unbekannt",
+    }));
   }
 
   async createOrder(order: InsertOrder): Promise<Order> {
@@ -103,13 +108,17 @@ export class DatabaseStorage implements IStorage {
   async deleteOrder(id: number): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
     if (!order) return undefined;
-    const product = await this.getProduct(order.productId);
-    if (product?.isLimited) {
-      await db
-        .update(products)
-        .set({ currentStock: product.currentStock + 1 })
-        .where(eq(products.id, order.productId));
-    }
+
+    // Atomic restore: increment stock but cap at maxStock
+    await db
+      .update(products)
+      .set({
+        currentStock: sql`LEAST(${products.currentStock} + 1, ${products.maxStock})`,
+      })
+      .where(
+        and(eq(products.id, order.productId), eq(products.isLimited, true)),
+      );
+
     const [deleted] = await db.delete(orders).where(eq(orders.id, id)).returning();
     return deleted;
   }
@@ -148,14 +157,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getStats(): Promise<PublicStats> {
-    const publicOrders = await db
-      .select({ amountPledged: orders.amountPledged })
+    const [result] = await db
+      .select({
+        totalOrders: sql<number>`cast(count(*) as int)`,
+        totalPledged: sql<number>`cast(coalesce(sum(${orders.amountPledged}), 0) as int)`,
+      })
       .from(orders)
       .where(eq(orders.isPublic, true));
-    return {
-      totalOrders: publicOrders.length,
-      totalPledged: publicOrders.reduce((sum, o) => sum + o.amountPledged, 0),
-    };
+
+    return result ?? { totalOrders: 0, totalPledged: 0 };
+  }
+
+  async hasRecentDuplicate(
+    firstName: string,
+    lastName: string,
+    productId: number,
+  ): Promise<boolean> {
+    const cutoff = new Date(Date.now() - 60 * 1000);
+    const result = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.firstName, firstName),
+          eq(orders.lastName, lastName),
+          eq(orders.productId, productId),
+          sql`${orders.createdAt} > ${cutoff}`,
+        ),
+      )
+      .limit(1);
+    return result.length > 0;
   }
 }
 

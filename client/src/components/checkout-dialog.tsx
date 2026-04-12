@@ -117,6 +117,7 @@ export function CheckoutDialog({
         comment: data.comment || null,
         amountPledged,
         isPublic: !data.isAnonymous,
+        lang,
       });
       return res.json();
     },
