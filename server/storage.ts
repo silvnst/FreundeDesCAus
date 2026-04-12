@@ -24,7 +24,7 @@ export interface IStorage {
   deleteOrder(id: number): Promise<Order | undefined>;
   getPublicSupporters(productId: number): Promise<string[]>;
   getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]>;
-  updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
+  updateOrder(id: number, data: Partial<Pick<Order, "isPublic" | "isAmountPublic">>): Promise<Order | undefined>;
   getStats(): Promise<PublicStats>;
 }
 
