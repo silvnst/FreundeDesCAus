@@ -42,7 +42,5 @@ waitForPort = 5000
 [userenv]
 
 [userenv.shared]
-SMTP_HOST = "smtp.mailgun.org"
-SMTP_PORT = "587"
-SMTP_FROM = "postmaster@sandboxf6d30b6be9e04c59853b1695da7b9352.mailgun.org"
-SMTP_USER = "postmaster@sandboxf6d30b6be9e04c59853b1695da7b9352.mailgun.org"
+ADMIN_EMAIL = "silvan.stoeckli2@gmail.com"
+MAILGUN_DOMAIN = "freunde-des-caus.ch"

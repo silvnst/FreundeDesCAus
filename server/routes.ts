@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { orderFormSchema } from "@shared/schema";
 import { seedDatabase } from "./seed";
-import { sendOrderConfirmation } from "./email";
+import { sendOrderConfirmation, ADMIN_EMAIL } from "./email";
 
 const ADMIN_PASSWORD = process.env.SESSION_SECRET || "admin123";
 
@@ -63,16 +63,14 @@ export async function registerRoutes(
 
     const order = await storage.createOrder(parsed.data);
 
-    if (parsed.data.userEmail) {
-      sendOrderConfirmation({
-        firstName: order.firstName,
-        lastName: order.lastName,
-        vulgo: order.vulgo,
-        userEmail: order.userEmail,
-        productTitle: product.title,
-        amountPledged: order.amountPledged,
-      }).catch(() => {});
-    }
+    sendOrderConfirmation({
+      firstName: order.firstName,
+      lastName: order.lastName,
+      vulgo: order.vulgo,
+      userEmail: ADMIN_EMAIL,
+      productTitle: product.title,
+      amountPledged: order.amountPledged,
+    }).catch(() => {});
 
     res.json(order);
   });
