@@ -14,11 +14,14 @@ export interface IStorage {
   getProduct(id: number): Promise<Product | undefined>;
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: number, product: Partial<InsertProduct>): Promise<Product | undefined>;
+  deleteProduct(id: number): Promise<boolean>;
   resetProductStock(id: number): Promise<Product | undefined>;
   decrementStock(id: number): Promise<boolean>;
   getOrders(): Promise<(Order & { productTitle: string })[]>;
   createOrder(order: InsertOrder): Promise<Order>;
+  deleteOrder(id: number): Promise<Order | undefined>;
   getPublicSupporters(productId: number): Promise<string[]>;
+  getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]>;
   updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
 }
 
@@ -40,6 +43,12 @@ export class DatabaseStorage implements IStorage {
   async updateProduct(id: number, product: Partial<InsertProduct>): Promise<Product | undefined> {
     const [updated] = await db.update(products).set(product).where(eq(products.id, id)).returning();
     return updated;
+  }
+
+  async deleteProduct(id: number): Promise<boolean> {
+    await db.delete(orders).where(eq(orders.productId, id));
+    const result = await db.delete(products).where(eq(products.id, id)).returning();
+    return result.length > 0;
   }
 
   async resetProductStock(id: number): Promise<Product | undefined> {
@@ -88,6 +97,30 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
+  async deleteOrder(id: number): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    if (!order) return undefined;
+    if (order.isPublic === false) {
+      const product = await this.getProduct(order.productId);
+      if (product?.isLimited) {
+        await db
+          .update(products)
+          .set({ currentStock: product.currentStock + 1 })
+          .where(eq(products.id, order.productId));
+      }
+    } else {
+      const product = await this.getProduct(order.productId);
+      if (product?.isLimited) {
+        await db
+          .update(products)
+          .set({ currentStock: product.currentStock + 1 })
+          .where(eq(products.id, order.productId));
+      }
+    }
+    const [deleted] = await db.delete(orders).where(eq(orders.id, id)).returning();
+    return deleted;
+  }
+
   async getPublicSupporters(productId: number): Promise<string[]> {
     const results = await db
       .select({ vulgo: orders.vulgo })
@@ -96,6 +129,19 @@ export class DatabaseStorage implements IStorage {
     return results
       .map((r) => r.vulgo)
       .filter((v): v is string => v !== null && v !== "");
+  }
+
+  async getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]> {
+    const results = await db
+      .select({ vulgo: orders.vulgo, amountPledged: orders.amountPledged, isPublic: orders.isPublic })
+      .from(orders)
+      .where(eq(orders.productId, productId))
+      .orderBy(desc(orders.amountPledged));
+
+    return results.slice(0, 10).map((r) => ({
+      vulgo: r.isPublic && r.vulgo ? r.vulgo : null,
+      amountPledged: r.amountPledged,
+    }));
   }
 
   async updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined> {

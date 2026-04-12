@@ -49,7 +49,12 @@ interface CheckoutDialogProps {
 export function CheckoutDialog({ open, onOpenChange, product, customAmount }: CheckoutDialogProps) {
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
-  const amount = customAmount ?? product.price ?? 100;
+  const isFreeContribution = product.price === null;
+  // For variable-price products the card always passes customAmount; fixed-price uses product.price
+  const amount = isFreeContribution ? (customAmount ?? 0) : (product.price ?? 0);
+  const displayAmount = isFreeContribution
+    ? (customAmount !== undefined ? `${customAmount} CHF` : "ab 100 CHF")
+    : (product.price === 0 ? "Gratis" : `${product.price} CHF`);
 
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
@@ -138,7 +143,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
             <div className="rounded-md bg-muted p-4 mb-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-medium text-sm" data-testid="text-checkout-product">{product.title}</span>
-                <span className="font-serif font-bold text-primary" data-testid="text-checkout-amount">{amount} CHF</span>
+                <span className="font-serif font-bold text-primary" data-testid="text-checkout-amount">{displayAmount}</span>
               </div>
             </div>
 

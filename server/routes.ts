@@ -25,6 +25,13 @@ export async function registerRoutes(
     res.json(supporters);
   });
 
+  app.get("/api/products/:id/leaderboard", async (req, res) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: "Ungültige ID" });
+    const leaderboard = await storage.getLeaderboard(id);
+    res.json(leaderboard);
+  });
+
   app.post("/api/orders", async (req, res) => {
     const parsed = orderFormSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -40,7 +47,7 @@ export async function registerRoutes(
       return res.status(400).json({ message: "Dieses Produkt ist ausverkauft" });
     }
 
-    if (!product.isLimited && product.price === null && parsed.data.amountPledged < 100) {
+    if (product.price === null && parsed.data.amountPledged < 100) {
       return res.status(400).json({ message: "Mindestbetrag: 100 CHF" });
     }
 
@@ -51,14 +58,16 @@ export async function registerRoutes(
 
     const order = await storage.createOrder(parsed.data);
 
-    sendOrderConfirmation({
-      firstName: order.firstName,
-      lastName: order.lastName,
-      vulgo: order.vulgo,
-      userEmail: order.userEmail,
-      productTitle: product.title,
-      amountPledged: order.amountPledged,
-    }).catch(() => {});
+    if (parsed.data.userEmail) {
+      sendOrderConfirmation({
+        firstName: order.firstName,
+        lastName: order.lastName,
+        vulgo: order.vulgo,
+        userEmail: order.userEmail,
+        productTitle: product.title,
+        amountPledged: order.amountPledged,
+      }).catch(() => {});
+    }
 
     res.json(order);
   });
@@ -113,6 +122,19 @@ export async function registerRoutes(
     res.json(product);
   });
 
+  app.delete("/api/admin/products/:id", async (req, res) => {
+    const password = req.body?.password || req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    const id = parseInt(req.params.id);
+    const deleted = await storage.deleteProduct(id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Produkt nicht gefunden" });
+    }
+    res.json({ success: true });
+  });
+
   app.post("/api/admin/products/:id/reset", authMiddleware, async (req, res) => {
     const id = parseInt(req.params.id);
     const product = await storage.resetProductStock(id);
@@ -137,6 +159,19 @@ export async function registerRoutes(
       return res.status(404).json({ message: "Bestellung nicht gefunden" });
     }
     res.json(order);
+  });
+
+  app.delete("/api/admin/orders/:id", async (req, res) => {
+    const password = req.body?.password || req.headers["x-admin-password"];
+    if (password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: "Nicht autorisiert" });
+    }
+    const id = parseInt(req.params.id);
+    const order = await storage.deleteOrder(id);
+    if (!order) {
+      return res.status(404).json({ message: "Bestellung nicht gefunden" });
+    }
+    res.json({ success: true });
   });
 
   return httpServer;
