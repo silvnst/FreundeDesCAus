@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Gift, Star, Users, ExternalLink, Mail, TrendingUp } from "lucide-react";
+import { Gift, Star, Users, ExternalLink, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/language";
 
@@ -99,42 +99,26 @@ export default function Home() {
           </p>
 
           <div
-            className="flex items-center justify-center gap-6 flex-wrap mt-7"
+            className="flex items-center justify-center gap-8 flex-wrap mt-7"
             data-testid="section-stats"
           >
             {statsLoading ? (
               <Skeleton className="h-5 w-44" />
             ) : stats ? (
-              <>
-                <div className="flex items-center gap-2 text-sm">
-                  <Users className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    <strong
-                      className="font-bold text-foreground"
-                      data-testid="text-stats-supporters"
-                    >
-                      {stats.totalOrders}
-                    </strong>{" "}
-                    <span className="text-muted-foreground">
-                      {t("statsSupporters")}
-                    </span>
+              <div className="flex items-center gap-2 text-sm">
+                <Users className="w-4 h-4 text-primary shrink-0" />
+                <span>
+                  <strong
+                    className="font-bold text-foreground"
+                    data-testid="text-stats-supporters"
+                  >
+                    {stats.totalOrders}
+                  </strong>{" "}
+                  <span className="text-muted-foreground">
+                    {t("statsSupporters")}
                   </span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <TrendingUp className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    <strong
-                      className="font-bold text-foreground"
-                      data-testid="text-stats-pledged"
-                    >
-                      {stats.totalPledged.toLocaleString("de-CH")}
-                    </strong>{" "}
-                    <span className="text-muted-foreground">
-                      {t("statsPledged")}
-                    </span>
-                  </span>
-                </div>
-              </>
+                </span>
+              </div>
             ) : null}
           </div>
         </div>
