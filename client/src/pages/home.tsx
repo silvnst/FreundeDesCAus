@@ -214,6 +214,7 @@ export default function Home() {
               title={t("causIntroBtn")}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
+              loading="lazy"
               className="w-full h-full"
               data-testid="iframe-caus-video"
             />

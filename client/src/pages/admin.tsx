@@ -806,6 +806,7 @@ function AdminDashboard({
 
       {editOpen && editProduct && (
         <EditProductDialog
+          key={editProduct.id}
           product={editProduct}
           open={editOpen}
           onClose={() => {

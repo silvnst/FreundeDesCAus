@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { products } from "@shared/schema";
 import { log } from "./index";
-import { isNull, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 const seedProducts = [
   {
@@ -86,17 +86,6 @@ const seedProducts = [
   },
 ];
 
-const frTitlesByDe: Record<string, { titleFr: string; descriptionFr: string | null }> = {
-  "Freier Beitrag": { titleFr: "Contribution libre", descriptionFr: null },
-  "CAus Übernachtung im HoZo am CF": { titleFr: "Nuit CAus au HoZo pendant le CF", descriptionFr: null },
-  "CAus Cuvée Support": { titleFr: "CAus Cuvée Support", descriptionFr: "Incl. dégustation avec le CAus et bouteilles à emporter" },
-  "Sponsoring für ein Prix Garantie Bier für die Antifa am CF": { titleFr: "Sponsoring d'une bière Prix Garantie pour l'Antifa au CF", descriptionFr: "Incl. protection policière" },
-  "Eine Runde für die Polizei am CF": { titleFr: "Une tournée pour la police au CF", descriptionFr: null },
-  "Persönlicher Fuxe am CF": { titleFr: "Fuxe personnel au CF", descriptionFr: null },
-  "Foie Gras mit Champagne beim Besuch der Sektion Paris": { titleFr: "Foie Gras avec Champagne lors de la visite de la section Paris", descriptionFr: null },
-  "Spanferkel am GFA": { titleFr: "Cochon de lait au GFA", descriptionFr: null },
-};
-
 export async function seedDatabase() {
   const existing = await db.select().from(products);
 
@@ -108,13 +97,16 @@ export async function seedDatabase() {
 
   log("Database already seeded, skipping");
 
+  // Backfill French translations for existing rows that are missing them
   for (const row of existing) {
-    if (row.titleFr === null && frTitlesByDe[row.title]) {
-      const { titleFr, descriptionFr } = frTitlesByDe[row.title];
-      await db
-        .update(products)
-        .set({ titleFr, descriptionFr })
-        .where(eq(products.id, row.id));
+    if (row.titleFr === null) {
+      const seed = seedProducts.find((s) => s.title === row.title);
+      if (seed) {
+        await db
+          .update(products)
+          .set({ titleFr: seed.titleFr, descriptionFr: seed.descriptionFr })
+          .where(eq(products.id, row.id));
+      }
     }
   }
 }
