@@ -196,13 +196,23 @@ export default function Home() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
             data-testid="grid-products"
           >
-            {products?.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onSupport={handleSupport}
-              />
-            ))}
+            {[...(products ?? [])]
+              .sort((a, b) => {
+                const aFree = a.price === null;
+                const bFree = b.price === null;
+                const aSoldOut = a.isLimited && a.currentStock === 0;
+                const bSoldOut = b.isLimited && b.currentStock === 0;
+                if (aFree !== bFree) return aFree ? -1 : 1;
+                if (aSoldOut !== bSoldOut) return aSoldOut ? 1 : -1;
+                return 0;
+              })
+              .map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onSupport={handleSupport}
+                />
+              ))}
           </div>
         )}
 
@@ -213,8 +223,8 @@ export default function Home() {
             rel="noopener noreferrer"
             data-testid="link-caus-intro"
           >
-            <Button variant="outline" className="gap-2">
-              <ExternalLink className="w-4 h-4" />
+            <Button className="gap-2 px-6 py-5 text-base font-semibold shadow-md">
+              <ExternalLink className="w-5 h-5" />
               {t("causIntroBtn")}
             </Button>
           </a>
