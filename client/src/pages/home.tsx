@@ -118,19 +118,6 @@ export default function Home() {
               <span className="text-sm leading-relaxed">{t("benefit2")}</span>
             </li>
           </ul>
-          <div className="flex justify-center">
-            <a
-              href="https://daraschine.github.io/CAus_26_27/"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="link-caus-intro"
-            >
-              <Button variant="outline" className="gap-2">
-                <ExternalLink className="w-4 h-4" />
-                {t("causIntroBtn")}
-              </Button>
-            </a>
-          </div>
         </div>
 
         {isLoading ? (
@@ -153,6 +140,20 @@ export default function Home() {
             ))}
           </div>
         )}
+
+        <div className="flex justify-center mt-10">
+          <a
+            href="https://daraschine.github.io/CAus_26_27/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-caus-intro"
+          >
+            <Button variant="outline" className="gap-2">
+              <ExternalLink className="w-4 h-4" />
+              {t("causIntroBtn")}
+            </Button>
+          </a>
+        </div>
       </section>
 
       <footer className="border-t py-8 mt-12">

@@ -55,7 +55,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
   const isFreeContribution = product.price === null;
   const amount = isFreeContribution ? (customAmount ?? 0) : (product.price ?? 0);
   const displayAmount = isFreeContribution
-    ? (customAmount !== undefined ? `${customAmount} CHF` : "ab 100 CHF")
+    ? (customAmount !== undefined ? `${customAmount} CHF` : t("freeContribFallback"))
     : (product.price === 0 ? t("free") : `${product.price} CHF`);
 
   const form = useForm<CheckoutForm>({

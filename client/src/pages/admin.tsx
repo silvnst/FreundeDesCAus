@@ -41,8 +41,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/language";
 
 function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,7 @@ function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
         onLogin(password);
       }
     } catch {
-      setError("Falsches Passwort");
+      setError(t("adminWrongPassword"));
     } finally {
       setLoading(false);
     }
@@ -75,23 +77,26 @@ function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
               className="font-serif text-xl font-bold"
               data-testid="text-admin-login-title"
             >
-              Admin Login
+              {t("adminLoginTitle")}
             </h1>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="password">Passwort</Label>
+              <Label htmlFor="password">{t("adminPasswordLabel")}</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Admin-Passwort"
+                placeholder={t("adminPasswordPlaceholder")}
                 data-testid="input-admin-password"
               />
             </div>
             {error && (
-              <p className="text-sm text-destructive" data-testid="text-admin-error">
+              <p
+                className="text-sm text-destructive"
+                data-testid="text-admin-error"
+              >
                 {error}
               </p>
             )}
@@ -101,7 +106,11 @@ function AdminLogin({ onLogin }: { onLogin: (pw: string) => void }) {
               disabled={loading}
               data-testid="button-admin-login"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Anmelden"}
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                t("adminSignIn")
+              )}
             </Button>
           </form>
         </CardContent>
@@ -121,6 +130,7 @@ function EditProductDialog({
   onClose: () => void;
   adminPassword: string;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [title, setTitle] = useState(product?.title ?? "");
   const [price, setPrice] = useState(product?.price?.toString() ?? "");
@@ -156,11 +166,19 @@ function EditProductDialog({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
-      toast({ title: isNew ? "Produkt erstellt" : "Produkt aktualisiert" });
+      toast({
+        title: isNew
+          ? t("adminToastProductCreated")
+          : t("adminToastProductUpdated"),
+      });
       onClose();
     },
     onError: (err: Error) => {
-      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -169,17 +187,15 @@ function EditProductDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-serif">
-            {isNew ? "Neues Produkt" : "Produkt bearbeiten"}
+            {isNew ? t("adminNewProductTitle") : t("adminEditProductTitle")}
           </DialogTitle>
           <DialogDescription>
-            {isNew
-              ? "Erstelle ein neues Unterstützungs-Angebot."
-              : "Bearbeite die Produktdetails."}
+            {isNew ? t("adminNewProductDesc") : t("adminEditProductDesc")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>Titel</Label>
+            <Label>{t("adminFieldTitle")}</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -187,7 +203,7 @@ function EditProductDialog({
             />
           </div>
           <div>
-            <Label>Preis (CHF, leer für variabel)</Label>
+            <Label>{t("adminFieldPrice")}</Label>
             <Input
               type="number"
               value={price}
@@ -196,7 +212,7 @@ function EditProductDialog({
             />
           </div>
           <div>
-            <Label>Beschreibung</Label>
+            <Label>{t("adminFieldDescription")}</Label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -206,7 +222,7 @@ function EditProductDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Max. Bestand</Label>
+              <Label>{t("adminFieldMaxStock")}</Label>
               <Input
                 type="number"
                 value={maxStock}
@@ -215,7 +231,7 @@ function EditProductDialog({
               />
             </div>
             <div>
-              <Label>Aktueller Bestand</Label>
+              <Label>{t("adminFieldCurrentStock")}</Label>
               <Input
                 type="number"
                 value={currentStock}
@@ -232,7 +248,7 @@ function EditProductDialog({
               data-testid="checkbox-limited"
             />
             <Label htmlFor="limited" className="cursor-pointer">
-              Begrenzt verfügbar
+              {t("adminFieldLimited")}
             </Label>
           </div>
           <Button
@@ -244,7 +260,7 @@ function EditProductDialog({
             {mutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              "Speichern"
+              t("adminSave")
             )}
           </Button>
         </div>
@@ -268,6 +284,7 @@ function ConfirmDeleteDialog({
   description: string;
   isPending: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={() => onClose()}>
       <DialogContent className="sm:max-w-sm">
@@ -276,8 +293,12 @@ function ConfirmDeleteDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={onClose} data-testid="button-cancel-delete">
-            Abbrechen
+          <Button
+            variant="outline"
+            onClick={onClose}
+            data-testid="button-cancel-delete"
+          >
+            {t("adminCancel")}
           </Button>
           <Button
             variant="destructive"
@@ -285,7 +306,11 @@ function ConfirmDeleteDialog({
             disabled={isPending}
             data-testid="button-confirm-delete"
           >
-            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Löschen"}
+            {isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              t("adminDelete")
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -300,6 +325,7 @@ function AdminDashboard({
   adminPassword: string;
   onLogout: () => void;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -313,7 +339,7 @@ function AdminDashboard({
       const res = await fetch("/api/admin/products", {
         headers: { "x-admin-password": adminPassword },
       });
-      if (!res.ok) throw new Error("Fehler beim Laden");
+      if (!res.ok) throw new Error(t("adminLoading"));
       return res.json();
     },
   });
@@ -326,7 +352,7 @@ function AdminDashboard({
       const res = await fetch("/api/admin/orders", {
         headers: { "x-admin-password": adminPassword },
       });
-      if (!res.ok) throw new Error("Fehler beim Laden");
+      if (!res.ok) throw new Error(t("adminLoading"));
       return res.json();
     },
   });
@@ -340,10 +366,14 @@ function AdminDashboard({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
-      toast({ title: "Bestand zurückgesetzt" });
+      toast({ title: t("adminToastStockReset") });
     },
     onError: (err: Error) => {
-      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -353,18 +383,22 @@ function AdminDashboard({
         method: "DELETE",
         headers: { "x-admin-password": adminPassword },
       });
-      if (!res.ok) throw new Error("Fehler beim Löschen");
+      if (!res.ok) throw new Error(t("errorGeneric"));
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
-      toast({ title: "Produkt gelöscht" });
+      toast({ title: t("adminToastProductDeleted") });
       setDeleteProductId(null);
     },
     onError: (err: Error) => {
-      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -374,17 +408,21 @@ function AdminDashboard({
         method: "DELETE",
         headers: { "x-admin-password": adminPassword },
       });
-      if (!res.ok) throw new Error("Fehler beim Löschen");
+      if (!res.ok) throw new Error(t("errorGeneric"));
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      toast({ title: "Bestellung gelöscht" });
+      toast({ title: t("adminToastOrderDeleted") });
       setDeleteOrderId(null);
     },
     onError: (err: Error) => {
-      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -414,10 +452,14 @@ function AdminDashboard({
           );
         },
       });
-      toast({ title: "Sichtbarkeit aktualisiert" });
+      toast({ title: t("adminToastVisibilityUpdated") });
     },
     onError: (err: Error) => {
-      toast({ title: "Fehler", description: err.message, variant: "destructive" });
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -431,13 +473,15 @@ function AdminDashboard({
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Heart className="h-5 w-5 text-primary" />
-            <h1 className="font-serif text-xl font-bold">Admin Dashboard</h1>
+            <h1 className="font-serif text-xl font-bold">
+              {t("adminDashboardTitle")}
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/">
               <Button variant="ghost" data-testid="button-back-to-main">
                 <ArrowLeft className="w-4 h-4 mr-1" />
-                Hauptseite
+                {t("adminBackToMain")}
               </Button>
             </Link>
             <Button
@@ -446,7 +490,7 @@ function AdminDashboard({
               data-testid="button-admin-logout"
             >
               <LogOut className="w-4 h-4 mr-1" />
-              Abmelden
+              {t("adminLogout")}
             </Button>
           </div>
         </div>
@@ -457,7 +501,7 @@ function AdminDashboard({
           <Card>
             <CardContent className="p-5">
               <p className="text-sm text-muted-foreground mb-1">
-                Gesamtbetrag zugesagt
+                {t("adminTotalPledged")}
               </p>
               <p
                 className="font-serif text-2xl font-bold text-primary"
@@ -470,7 +514,7 @@ function AdminDashboard({
           <Card>
             <CardContent className="p-5">
               <p className="text-sm text-muted-foreground mb-1">
-                Gesamtbestellungen
+                {t("adminTotalOrders")}
               </p>
               <p
                 className="font-serif text-2xl font-bold"
@@ -486,11 +530,11 @@ function AdminDashboard({
           <TabsList className="mb-6">
             <TabsTrigger value="orders" data-testid="tab-orders">
               <ClipboardList className="w-4 h-4 mr-1" />
-              Bestellungen
+              {t("adminTabOrders")}
             </TabsTrigger>
             <TabsTrigger value="products" data-testid="tab-products">
               <Package className="w-4 h-4 mr-1" />
-              Produkte
+              {t("adminTabProducts")}
             </TabsTrigger>
           </TabsList>
 
@@ -499,22 +543,22 @@ function AdminDashboard({
               <CardContent className="p-0">
                 {ordersLoading ? (
                   <div className="p-8 text-center text-muted-foreground">
-                    Laden...
+                    {t("adminLoading")}
                   </div>
                 ) : orders && orders.length > 0 ? (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Datum</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Vulgo</TableHead>
-                          <TableHead>E-Mail</TableHead>
-                          <TableHead>Telefon</TableHead>
-                          <TableHead>Produkt</TableHead>
-                          <TableHead>Betrag</TableHead>
-                          <TableHead>Kommentar</TableHead>
-                          <TableHead>Öffentlich</TableHead>
+                          <TableHead>{t("adminColDate")}</TableHead>
+                          <TableHead>{t("adminColName")}</TableHead>
+                          <TableHead>{t("adminColVulgo")}</TableHead>
+                          <TableHead>{t("adminColEmail")}</TableHead>
+                          <TableHead>{t("adminColPhone")}</TableHead>
+                          <TableHead>{t("adminColProduct")}</TableHead>
+                          <TableHead>{t("adminColAmount")}</TableHead>
+                          <TableHead>{t("adminColComment")}</TableHead>
+                          <TableHead>{t("adminColPublic")}</TableHead>
                           <TableHead></TableHead>
                         </TableRow>
                       </TableHeader>
@@ -542,10 +586,7 @@ function AdminDashboard({
                               {order.userPhone}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant="secondary"
-                                className="text-xs"
-                              >
+                              <Badge variant="secondary" className="text-xs">
                                 {order.productTitle}
                               </Badge>
                             </TableCell>
@@ -585,7 +626,7 @@ function AdminDashboard({
                   </div>
                 ) : (
                   <div className="p-8 text-center text-muted-foreground">
-                    Noch keine Bestellungen vorhanden.
+                    {t("adminNoOrders")}
                   </div>
                 )}
               </CardContent>
@@ -599,25 +640,25 @@ function AdminDashboard({
                 data-testid="button-add-product"
               >
                 <Plus className="w-4 h-4 mr-1" />
-                Neues Produkt
+                {t("adminAddProduct")}
               </Button>
             </div>
             <Card>
               <CardContent className="p-0">
                 {productsLoading ? (
                   <div className="p-8 text-center text-muted-foreground">
-                    Laden...
+                    {t("adminLoading")}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Titel</TableHead>
-                          <TableHead>Preis</TableHead>
-                          <TableHead>Bestand</TableHead>
-                          <TableHead>Begrenzt</TableHead>
-                          <TableHead>Aktionen</TableHead>
+                          <TableHead>{t("adminColTitle")}</TableHead>
+                          <TableHead>{t("adminColPrice")}</TableHead>
+                          <TableHead>{t("adminColStock")}</TableHead>
+                          <TableHead>{t("adminColLimited")}</TableHead>
+                          <TableHead>{t("adminColActions")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -632,13 +673,13 @@ function AdminDashboard({
                             <TableCell>
                               {product.price !== null
                                 ? `${product.price} CHF`
-                                : "Variabel"}
+                                : t("adminVariablePrice")}
                             </TableCell>
                             <TableCell>
                               {product.currentStock}/{product.maxStock}
                             </TableCell>
                             <TableCell>
-                              {product.isLimited ? "Ja" : "Nein"}
+                              {product.isLimited ? t("adminYes") : t("adminNo")}
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-1">
@@ -716,8 +757,8 @@ function AdminDashboard({
           deleteProductId !== null &&
           deleteProductMutation.mutate(deleteProductId)
         }
-        title="Produkt löschen"
-        description="Dieses Produkt und alle zugehörigen Bestellungen werden unwiderruflich gelöscht. Bist du sicher?"
+        title={t("adminDeleteProductTitle")}
+        description={t("adminDeleteProductDesc")}
         isPending={deleteProductMutation.isPending}
       />
 
@@ -727,8 +768,8 @@ function AdminDashboard({
         onConfirm={() =>
           deleteOrderId !== null && deleteOrderMutation.mutate(deleteOrderId)
         }
-        title="Bestellung löschen"
-        description="Diese Bestellung wird unwiderruflich gelöscht. Der Bestand des Produkts wird wiederhergestellt. Bist du sicher?"
+        title={t("adminDeleteOrderTitle")}
+        description={t("adminDeleteOrderDesc")}
         isPending={deleteOrderMutation.isPending}
       />
     </div>
