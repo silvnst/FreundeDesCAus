@@ -22,8 +22,12 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
   const { t, lang } = useLanguage();
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
 
-  const displayTitle = lang === "fr" && product.titleFr ? product.titleFr : product.title;
-  const displayDescription = lang === "fr" && product.descriptionFr ? product.descriptionFr : product.description;
+  const displayTitle =
+    lang === "fr" && product.titleFr ? product.titleFr : product.title;
+  const displayDescription =
+    lang === "fr" && product.descriptionFr
+      ? product.descriptionFr
+      : product.description;
 
   const { data: supporters } = useQuery<string[]>({
     queryKey: ["/api/products", product.id, "supporters"],
@@ -35,7 +39,9 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     enabled: product.price !== null,
   });
 
-  const { data: leaderboard } = useQuery<{ vulgo: string | null; amountPledged: number | null }[]>({
+  const { data: leaderboard } = useQuery<
+    { vulgo: string | null; amountPledged: number | null }[]
+  >({
     queryKey: ["/api/products", product.id, "leaderboard"],
     queryFn: async () => {
       const res = await fetch(`/api/products/${product.id}/leaderboard`);
@@ -52,6 +58,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
   const formatPrice = () => {
     if (isFreeContribution) return t("freeContribLabel");
     if (isFree) return t("free");
+    if (!product.isAmountPublic) return t("priceUndisclosed");
     return `${product.price} CHF`;
   };
 
@@ -110,7 +117,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
               (isSoldOut ? (
                 <Badge
                   variant="destructive"
-                  className="text-xs self-start"
+                  className="text-xs self-start rounded-full"
                   data-testid={`badge-stock-${product.id}`}
                 >
                   {t("soldOut")}
@@ -137,7 +144,8 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                       className="text-xs self-start"
                       data-testid={`text-urgency-${product.id}`}
                     >
-                      {t("urgencyPre")} {product.currentStock} {t("urgencyPost")}
+                      {t("urgencyPre")} {product.currentStock}{" "}
+                      {t("urgencyPost")}
                     </Badge>
                   )}
                 </div>
@@ -188,7 +196,13 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                         <span className="font-mono w-4 text-right text-foreground/50">
                           {i + 1}.
                         </span>
-                        <span className={entry.vulgo ? "font-medium text-foreground" : "italic"}>
+                        <span
+                          className={
+                            entry.vulgo
+                              ? "font-medium text-foreground"
+                              : "italic"
+                          }
+                        >
                           {entry.vulgo ?? t("anonymous")}
                         </span>
                       </span>
@@ -244,7 +258,13 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                     <span className="font-mono w-5 text-right text-muted-foreground text-xs">
                       {i + 1}.
                     </span>
-                    <span className={entry.vulgo ? "font-medium" : "italic text-muted-foreground"}>
+                    <span
+                      className={
+                        entry.vulgo
+                          ? "font-medium"
+                          : "italic text-muted-foreground"
+                      }
+                    >
                       {entry.vulgo ?? t("anonymous")}
                     </span>
                   </span>
