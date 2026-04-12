@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CheckCircle, Loader2, Heart, ArrowLeft } from "lucide-react";
+import { CheckCircle, Loader2, Heart, ArrowLeft, Lock } from "lucide-react";
 import { useLanguage, type TranslationKey } from "@/lib/language";
 
 type CheckoutForm = {
@@ -36,34 +36,26 @@ type CheckoutForm = {
   vulgo: string;
   comment: string;
   isAnonymous: boolean;
+  amount?: number;
 };
 
 interface CheckoutDialogProps {
   open: boolean;
   onOpenChange: () => void;
   product: Product;
-  customAmount?: number;
 }
 
 export function CheckoutDialog({
   open,
   onOpenChange,
   product,
-  customAmount,
 }: CheckoutDialogProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
 
   const isFreeContribution = product.price === null;
-  const amount = isFreeContribution ? (customAmount ?? 0) : (product.price ?? 0);
-  const displayAmount = isFreeContribution
-    ? customAmount !== undefined
-      ? `${customAmount} CHF`
-      : t("freeContribFallback")
-    : product.price === 0
-    ? t("free")
-    : `${product.price} CHF`;
+  const isFree = product.price === 0;
 
   const checkoutSchema = useMemo(
     () =>
@@ -79,9 +71,12 @@ export function CheckoutDialog({
         vulgo: z.string().optional(),
         comment: z.string().optional(),
         isAnonymous: z.boolean().default(false),
+        amount: isFreeContribution
+          ? z.coerce.number({ invalid_type_error: t("minAmount") }).min(50, t("minAmount"))
+          : z.coerce.number().optional(),
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t]
+    [t, isFreeContribution]
   );
 
   const form = useForm<CheckoutForm>({
@@ -94,11 +89,23 @@ export function CheckoutDialog({
       vulgo: "",
       comment: "",
       isAnonymous: false,
+      amount: undefined,
     },
   });
 
+  const watchAmount = isFreeContribution ? form.watch("amount") : undefined;
+
+  const displayAmount = isFreeContribution
+    ? watchAmount ? `${watchAmount} CHF` : "—"
+    : isFree
+    ? t("free")
+    : `${product.price} CHF`;
+
   const mutation = useMutation({
     mutationFn: async (data: CheckoutForm) => {
+      const amountPledged = isFreeContribution
+        ? (data.amount ?? 0)
+        : (product.price ?? 0);
       const res = await apiRequest("POST", "/api/orders", {
         productId: product.id,
         firstName: data.firstName,
@@ -107,7 +114,7 @@ export function CheckoutDialog({
         userPhone: data.userPhone,
         vulgo: data.vulgo || null,
         comment: data.comment || null,
-        amountPledged: amount,
+        amountPledged,
         isPublic: !data.isAnonymous,
       });
       return res.json();
@@ -120,6 +127,7 @@ export function CheckoutDialog({
       queryClient.invalidateQueries({
         queryKey: ["/api/products", product.id, "leaderboard"],
       });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       form.reset();
       setShowSuccess(true);
     },
@@ -186,7 +194,7 @@ export function CheckoutDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="rounded-md bg-muted p-4 mb-2">
+            <div className="rounded-md border border-primary/15 bg-primary/5 p-4 mb-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span
                   className="font-medium text-sm"
@@ -195,7 +203,7 @@ export function CheckoutDialog({
                   {product.title}
                 </span>
                 <span
-                  className="font-serif font-bold text-primary"
+                  className="font-serif font-bold text-primary text-base"
                   data-testid="text-checkout-amount"
                 >
                   {displayAmount}
@@ -208,6 +216,42 @@ export function CheckoutDialog({
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-4"
               >
+                {isFreeContribution && (
+                  <FormField
+                    control={form.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("amountLabel")}</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Input
+                              type="number"
+                              min={50}
+                              placeholder="50"
+                              {...field}
+                              value={field.value ?? ""}
+                              onChange={(e) =>
+                                field.onChange(
+                                  e.target.value === ""
+                                    ? undefined
+                                    : Number(e.target.value)
+                                )
+                              }
+                              className="pr-14"
+                              data-testid="input-amount"
+                            />
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none select-none">
+                              CHF
+                            </span>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
                 <div className="grid grid-cols-2 gap-3">
                   <FormField
                     control={form.control}
@@ -357,6 +401,11 @@ export function CheckoutDialog({
                     </span>
                   )}
                 </Button>
+
+                <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground text-center">
+                  <Lock className="w-3 h-3 shrink-0" />
+                  {t("privacyNote")}
+                </p>
               </form>
             </Form>
           </>

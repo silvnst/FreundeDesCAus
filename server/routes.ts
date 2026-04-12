@@ -18,6 +18,11 @@ export async function registerRoutes(
     res.json(products);
   });
 
+  app.get("/api/stats", async (_req, res) => {
+    const stats = await storage.getStats();
+    res.json(stats);
+  });
+
   app.get("/api/products/:id/supporters", async (req, res) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Ungültige ID" });

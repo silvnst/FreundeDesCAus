@@ -9,6 +9,8 @@ import {
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
 
+export type PublicStats = { totalOrders: number; totalPledged: number };
+
 export interface IStorage {
   getProducts(): Promise<Product[]>;
   getProduct(id: number): Promise<Product | undefined>;
@@ -23,6 +25,7 @@ export interface IStorage {
   getPublicSupporters(productId: number): Promise<string[]>;
   getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]>;
   updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
+  getStats(): Promise<PublicStats>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -137,6 +140,17 @@ export class DatabaseStorage implements IStorage {
   async updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined> {
     const [updated] = await db.update(orders).set(data).where(eq(orders.id, id)).returning();
     return updated;
+  }
+
+  async getStats(): Promise<PublicStats> {
+    const publicOrders = await db
+      .select({ amountPledged: orders.amountPledged })
+      .from(orders)
+      .where(eq(orders.isPublic, true));
+    return {
+      totalOrders: publicOrders.length,
+      totalPledged: publicOrders.reduce((sum, o) => sum + o.amountPledged, 0),
+    };
   }
 }
 

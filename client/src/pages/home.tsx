@@ -5,30 +5,34 @@ import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, ExternalLink } from "lucide-react";
+import { ExternalLink, Gift, Star, Users, Heart } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/language";
 
 export default function Home() {
   const { lang, setLang, t } = useLanguage();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [customAmount, setCustomAmount] = useState<number | undefined>(undefined);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
 
-  const handleSupport = (product: Product, amount?: number) => {
+  const { data: stats, isLoading: statsLoading } = useQuery<{
+    totalOrders: number;
+    totalPledged: number;
+  }>({
+    queryKey: ["/api/stats"],
+  });
+
+  const handleSupport = (product: Product) => {
     setSelectedProduct(product);
-    setCustomAmount(amount);
     setDialogOpen(true);
   };
 
   const handleDialogClose = () => {
     setDialogOpen(false);
     setSelectedProduct(null);
-    setCustomAmount(undefined);
   };
 
   return (
@@ -80,7 +84,7 @@ export default function Home() {
       </header>
 
       <section className="max-w-6xl mx-auto px-4 py-12">
-        <div className="max-w-2xl mx-auto text-center mb-12">
+        <div className="max-w-2xl mx-auto text-center mb-10">
           <h2
             className="font-serif text-3xl md:text-4xl font-bold mb-4 tracking-tight"
             data-testid="text-hero-title"
@@ -93,31 +97,92 @@ export default function Home() {
           >
             {t("heroDesc")}
           </p>
+
+          <div
+            className="flex items-center justify-center gap-8 flex-wrap mt-7"
+            data-testid="section-stats"
+          >
+            {statsLoading ? (
+              <>
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-5 w-44" />
+              </>
+            ) : stats ? (
+              <>
+                <div className="flex items-center gap-2 text-sm">
+                  <Users className="w-4 h-4 text-primary shrink-0" />
+                  <span>
+                    <strong
+                      className="font-bold text-foreground"
+                      data-testid="text-stats-supporters"
+                    >
+                      {stats.totalOrders}
+                    </strong>{" "}
+                    <span className="text-muted-foreground">
+                      {t("statsSupporters")}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Heart className="w-4 h-4 text-primary shrink-0" />
+                  <span>
+                    <strong
+                      className="font-bold text-foreground"
+                      data-testid="text-stats-pledged"
+                    >
+                      {stats.totalPledged.toLocaleString("de-CH")}
+                    </strong>{" "}
+                    <span className="text-muted-foreground">
+                      {t("statsPledged")}
+                    </span>
+                  </span>
+                </div>
+              </>
+            ) : null}
+          </div>
         </div>
 
         <div
-          className="rounded-md bg-primary/5 border border-primary/10 p-8 md:p-10 mb-12"
+          className="rounded-lg bg-primary/5 border border-primary/10 p-8 md:p-10 mb-12"
           data-testid="section-freunde"
         >
           <h3
-            className="font-serif text-2xl font-bold mb-3 text-center"
+            className="font-serif text-2xl font-bold mb-2 text-center"
             data-testid="text-freunde-title"
           >
             {t("benefitsTitle")}
           </h3>
-          <p className="text-muted-foreground text-center mb-6 max-w-xl mx-auto">
+          <p className="text-muted-foreground text-center mb-7 max-w-xl mx-auto text-sm">
             {t("benefitsSubtitle")}
           </p>
-          <ul className="space-y-3 max-w-lg mx-auto mb-6">
-            <li className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-              <span className="text-sm leading-relaxed">{t("benefit1")}</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-              <span className="text-sm leading-relaxed">{t("benefit2")}</span>
-            </li>
-          </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-2">
+            <div className="rounded-lg border bg-background p-5 flex gap-4 items-start shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <Gift className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm mb-1">
+                  {t("benefitHeading1")}
+                </h4>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t("benefit1")}
+                </p>
+              </div>
+            </div>
+            <div className="rounded-lg border bg-background p-5 flex gap-4 items-start shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm mb-1">
+                  {t("benefitHeading2")}
+                </h4>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t("benefit2")}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {isLoading ? (
@@ -174,7 +239,6 @@ export default function Home() {
           open={dialogOpen}
           onOpenChange={handleDialogClose}
           product={selectedProduct}
-          customAmount={customAmount}
         />
       )}
     </div>

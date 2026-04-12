@@ -20,7 +20,9 @@ A donation and support website for the Swiss club committee "CAus". German-langu
 
 ## API Routes
 - `GET /api/products` - List all products
+- `GET /api/stats` - Public stats: total public orders + total pledged CHF
 - `GET /api/products/:id/supporters` - List public Vulgo names for a product
+- `GET /api/products/:id/leaderboard` - Top 10 public pledges for variable-price products
 - `POST /api/orders` - Create an order (decrements stock, sends confirmation email)
 - `POST /api/admin/login` - Admin login
 - `GET /api/admin/products` - List products (auth required via x-admin-password header)
@@ -45,5 +47,7 @@ Uses nodemailer with SMTP. Set these env vars: `SMTP_HOST`, `SMTP_PORT`, `SMTP_U
 - All UI text converted to "Du"-form
 - Added logo_zofingia.png to homepage header
 - Added navigation: small "Admin" link in homepage footer, "Hauptseite" back button in admin header
-- Fixed variable donation: any product with null price shows amount input (min 100 CHF), regardless of limited/unlimited status
+- Fixed variable donation: any product with null price shows amount input (min 50 CHF), regardless of limited/unlimited status
 - Updated minimatch to 10.2.4 for security
+- DE/FR bilingual UI (language.tsx), persisted to localStorage
+- UI Design Polish (Task #3): Social proof strip, icon benefit cards, single CTA per product card, urgency label for low stock, amount input moved into checkout dialog, card hover lift effect, privacy note in checkout

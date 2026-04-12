@@ -1,22 +1,18 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Product } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Gift, Infinity, User, Trophy } from "lucide-react";
+import { Infinity, User, Trophy } from "lucide-react";
 import { useLanguage } from "@/lib/language";
 
 interface ProductCardProps {
   product: Product;
-  onSupport: (product: Product, amount?: number) => void;
+  onSupport: (product: Product) => void;
 }
 
 export function ProductCard({ product, onSupport }: ProductCardProps) {
   const { t } = useLanguage();
-  const [customAmount, setCustomAmount] = useState("");
-  const [amountError, setAmountError] = useState("");
 
   const { data: supporters } = useQuery<string[]>({
     queryKey: ["/api/products", product.id, "supporters"],
@@ -41,16 +37,6 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
   const isSoldOut = product.isLimited && product.currentStock <= 0;
   const isFree = product.price === 0;
 
-  const handleFreeContribution = () => {
-    const amount = parseInt(customAmount);
-    if (isNaN(amount) || amount < 50) {
-      setAmountError(t("minAmount"));
-      return;
-    }
-    setAmountError("");
-    onSupport(product, amount);
-  };
-
   const formatPrice = () => {
     if (isFreeContribution) return t("freeContribLabel");
     if (isFree) return t("free");
@@ -67,12 +53,14 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     return "bg-primary";
   };
 
+  const isLowStock = product.isLimited && !isSoldOut && stockPercentage < 30;
+
   return (
     <Card
-      className={`flex flex-col transition-all duration-200 ${
+      className={`flex flex-col transition-all duration-200 shadow-sm ${
         isSoldOut
           ? "opacity-50 grayscale-[30%]"
-          : "hover:border-primary/20 hover:shadow-md"
+          : "hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5"
       }`}
       data-testid={`card-product-${product.id}`}
     >
@@ -112,19 +100,29 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                 {t("soldOut")}
               </Badge>
             ) : (
-              <div
-                className="flex items-center gap-2"
-                data-testid={`progress-stock-${product.id}`}
-              >
-                <div className="flex-1 bg-muted rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${progressBarClass()}`}
-                    style={{ width: `${stockPercentage}%` }}
-                  />
+              <div className="flex flex-col gap-1">
+                <div
+                  className="flex items-center gap-2"
+                  data-testid={`progress-stock-${product.id}`}
+                >
+                  <div className="flex-1 bg-muted rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${progressBarClass()}`}
+                      style={{ width: `${stockPercentage}%` }}
+                    />
+                  </div>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    {product.currentStock}/{product.maxStock}
+                  </span>
                 </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {product.currentStock}/{product.maxStock}
-                </span>
+                {isLowStock && (
+                  <p
+                    className="text-xs text-destructive font-semibold"
+                    data-testid={`text-urgency-${product.id}`}
+                  >
+                    {t("urgencyPre")} {product.currentStock} {t("urgencyPost")}
+                  </p>
+                )}
               </div>
             ))}
 
@@ -197,49 +195,14 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
             </div>
           )}
 
-          {isFreeContribution ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-2">
-                <Input
-                  type="number"
-                  placeholder={t("amountPlaceholder")}
-                  value={customAmount}
-                  onChange={(e) => {
-                    setCustomAmount(e.target.value);
-                    setAmountError("");
-                  }}
-                  min={50}
-                  disabled={isSoldOut}
-                  data-testid={`input-amount-${product.id}`}
-                />
-                <Button
-                  onClick={handleFreeContribution}
-                  disabled={isSoldOut}
-                  data-testid={`button-support-${product.id}`}
-                >
-                  <Gift className="w-4 h-4 mr-1" />
-                  {isSoldOut ? t("soldOut") : t("donate")}
-                </Button>
-              </div>
-              {amountError && (
-                <p
-                  className="text-xs text-destructive"
-                  data-testid={`text-error-${product.id}`}
-                >
-                  {amountError}
-                </p>
-              )}
-            </div>
-          ) : (
-            <Button
-              onClick={() => onSupport(product)}
-              disabled={isSoldOut}
-              className="w-full"
-              data-testid={`button-support-${product.id}`}
-            >
-              {isSoldOut ? t("soldOut") : t("support")}
-            </Button>
-          )}
+          <Button
+            onClick={() => onSupport(product)}
+            disabled={isSoldOut}
+            className="w-full"
+            data-testid={`button-support-${product.id}`}
+          >
+            {isSoldOut ? t("soldOut") : t("support")}
+          </Button>
         </div>
       </CardContent>
     </Card>
