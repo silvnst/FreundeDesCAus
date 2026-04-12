@@ -4,8 +4,7 @@ import type { Product } from "@shared/schema";
 import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { ExternalLink, Gift, Star, Users, Heart } from "lucide-react";
+import { Gift, Star, Users } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/language";
 
@@ -103,41 +102,22 @@ export default function Home() {
             data-testid="section-stats"
           >
             {statsLoading ? (
-              <>
-                <Skeleton className="h-5 w-44" />
-                <Skeleton className="h-5 w-44" />
-              </>
+              <Skeleton className="h-5 w-44" />
             ) : stats ? (
-              <>
-                <div className="flex items-center gap-2 text-sm">
-                  <Users className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    <strong
-                      className="font-bold text-foreground"
-                      data-testid="text-stats-supporters"
-                    >
-                      {stats.totalOrders}
-                    </strong>{" "}
-                    <span className="text-muted-foreground">
-                      {t("statsSupporters")}
-                    </span>
+              <div className="flex items-center gap-2 text-sm">
+                <Users className="w-4 h-4 text-primary shrink-0" />
+                <span>
+                  <strong
+                    className="font-bold text-foreground"
+                    data-testid="text-stats-supporters"
+                  >
+                    {stats.totalOrders}
+                  </strong>{" "}
+                  <span className="text-muted-foreground">
+                    {t("statsSupporters")}
                   </span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Heart className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    <strong
-                      className="font-bold text-foreground"
-                      data-testid="text-stats-pledged"
-                    >
-                      {stats.totalPledged.toLocaleString(lang === "fr" ? "fr-CH" : "de-CH")}
-                    </strong>{" "}
-                    <span className="text-muted-foreground">
-                      {t("statsPledged")}
-                    </span>
-                  </span>
-                </div>
-              </>
+                </span>
+              </div>
             ) : null}
           </div>
         </div>
@@ -216,18 +196,20 @@ export default function Home() {
           </div>
         )}
 
-        <div className="flex justify-center mt-10">
-          <a
-            href="https://daraschine.github.io/CAus_26_27/"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="link-caus-intro"
-          >
-            <Button className="gap-2 px-6 py-5 text-base font-semibold shadow-md">
-              <ExternalLink className="w-5 h-5" />
-              {t("causIntroBtn")}
-            </Button>
-          </a>
+        <div className="mt-10 max-w-2xl mx-auto" data-testid="section-video">
+          <p className="text-center text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wide">
+            {t("causIntroBtn")}
+          </p>
+          <div className="aspect-video rounded-xl overflow-hidden shadow-lg border border-border/30">
+            <iframe
+              src="https://www.youtube.com/embed/UvAum-MQOgo"
+              title={t("causIntroBtn")}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="w-full h-full"
+              data-testid="iframe-caus-video"
+            />
+          </div>
         </div>
       </section>
 

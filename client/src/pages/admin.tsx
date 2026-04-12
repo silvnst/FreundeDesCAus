@@ -488,6 +488,42 @@ function AdminDashboard({
     },
   });
 
+  const toggleAmountPublicMutation = useMutation({
+    mutationFn: async ({
+      orderId,
+      isAmountPublic,
+    }: {
+      orderId: number;
+      isAmountPublic: boolean;
+    }) => {
+      return apiRequest("PATCH", `/api/admin/orders/${orderId}`, {
+        password: adminPassword,
+        isAmountPublic,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({
+        predicate: (query) => {
+          const key = query.queryKey;
+          return (
+            Array.isArray(key) &&
+            key[0] === "/api/products" &&
+            key[2] === "leaderboard"
+          );
+        },
+      });
+      toast({ title: t("adminToastVisibilityUpdated") });
+    },
+    onError: (err: Error) => {
+      toast({
+        title: t("errorGeneric"),
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const totalPledged =
     orders?.reduce((sum, o) => sum + o.amountPledged, 0) ?? 0;
   const totalOrders = orders?.length ?? 0;
@@ -584,6 +620,7 @@ function AdminDashboard({
                           <TableHead>{t("adminColAmount")}</TableHead>
                           <TableHead>{t("adminColComment")}</TableHead>
                           <TableHead>{t("adminColPublic")}</TableHead>
+                          <TableHead>{t("adminColAmountPublic")}</TableHead>
                           <TableHead></TableHead>
                         </TableRow>
                       </TableHeader>
@@ -631,6 +668,18 @@ function AdminDashboard({
                                   });
                                 }}
                                 data-testid={`checkbox-public-${order.id}`}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Checkbox
+                                checked={order.isAmountPublic}
+                                onCheckedChange={(checked) => {
+                                  toggleAmountPublicMutation.mutate({
+                                    orderId: order.id,
+                                    isAmountPublic: !!checked,
+                                  });
+                                }}
+                                data-testid={`checkbox-amount-public-${order.id}`}
                               />
                             </TableCell>
                             <TableCell>

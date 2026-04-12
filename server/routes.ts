@@ -153,11 +153,14 @@ export async function registerRoutes(
       return res.status(401).json({ message: "Nicht autorisiert" });
     }
     const id = parseInt(req.params.id);
-    const { isPublic } = req.body;
-    if (typeof isPublic !== "boolean") {
-      return res.status(400).json({ message: "isPublic muss ein Boolean sein" });
+    const { isPublic, isAmountPublic } = req.body;
+    const update: { isPublic?: boolean; isAmountPublic?: boolean } = {};
+    if (typeof isPublic === "boolean") update.isPublic = isPublic;
+    if (typeof isAmountPublic === "boolean") update.isAmountPublic = isAmountPublic;
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ message: "isPublic oder isAmountPublic muss gesetzt sein" });
     }
-    const order = await storage.updateOrder(id, { isPublic });
+    const order = await storage.updateOrder(id, update);
     if (!order) {
       return res.status(404).json({ message: "Bestellung nicht gefunden" });
     }

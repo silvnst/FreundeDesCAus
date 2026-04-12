@@ -26,6 +26,7 @@ export const orders = pgTable("orders", {
   comment: text("comment"),
   amountPledged: integer("amount_pledged").notNull(),
   isPublic: boolean("is_public").notNull().default(true),
+  isAmountPublic: boolean("is_amount_public").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

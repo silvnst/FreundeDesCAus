@@ -128,7 +128,7 @@ export class DatabaseStorage implements IStorage {
     const results = await db
       .select({ vulgo: orders.vulgo, amountPledged: orders.amountPledged })
       .from(orders)
-      .where(and(eq(orders.productId, productId), eq(orders.isPublic, true)))
+      .where(and(eq(orders.productId, productId), eq(orders.isPublic, true), eq(orders.isAmountPublic, true)))
       .orderBy(desc(orders.amountPledged));
 
     return results.slice(0, 10).map((r) => ({
@@ -137,7 +137,7 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined> {
+  async updateOrder(id: number, data: Partial<Pick<Order, "isPublic" | "isAmountPublic">>): Promise<Order | undefined> {
     const [updated] = await db.update(orders).set(data).where(eq(orders.id, id)).returning();
     return updated;
   }
