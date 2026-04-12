@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,19 +26,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle, Loader2, Heart, ArrowLeft } from "lucide-react";
-import { useLanguage } from "@/lib/language";
+import { useLanguage, type TranslationKey } from "@/lib/language";
 
-const checkoutSchema = z.object({
-  firstName: z.string().min(1, "Vorname ist erforderlich"),
-  lastName: z.string().min(1, "Nachname ist erforderlich"),
-  userPhone: z.string().min(1, "Telefonnummer ist erforderlich"),
-  userEmail: z.string().email("Ungültige E-Mail-Adresse").optional().or(z.literal("")),
-  vulgo: z.string().optional(),
-  comment: z.string().optional(),
-  isAnonymous: z.boolean().default(false),
-});
-
-type CheckoutForm = z.infer<typeof checkoutSchema>;
+type CheckoutForm = {
+  firstName: string;
+  lastName: string;
+  userPhone: string;
+  userEmail: string;
+  vulgo: string;
+  comment: string;
+  isAnonymous: boolean;
+};
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -47,7 +45,12 @@ interface CheckoutDialogProps {
   customAmount?: number;
 }
 
-export function CheckoutDialog({ open, onOpenChange, product, customAmount }: CheckoutDialogProps) {
+export function CheckoutDialog({
+  open,
+  onOpenChange,
+  product,
+  customAmount,
+}: CheckoutDialogProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [showSuccess, setShowSuccess] = useState(false);
@@ -55,8 +58,31 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
   const isFreeContribution = product.price === null;
   const amount = isFreeContribution ? (customAmount ?? 0) : (product.price ?? 0);
   const displayAmount = isFreeContribution
-    ? (customAmount !== undefined ? `${customAmount} CHF` : t("freeContribFallback"))
-    : (product.price === 0 ? t("free") : `${product.price} CHF`);
+    ? customAmount !== undefined
+      ? `${customAmount} CHF`
+      : t("freeContribFallback")
+    : product.price === 0
+    ? t("free")
+    : `${product.price} CHF`;
+
+  const checkoutSchema = useMemo(
+    () =>
+      z.object({
+        firstName: z.string().min(1, t("validFirstName")),
+        lastName: z.string().min(1, t("validLastName")),
+        userPhone: z.string().min(1, t("validPhone")),
+        userEmail: z
+          .string()
+          .email(t("validEmail"))
+          .optional()
+          .or(z.literal("")),
+        vulgo: z.string().optional(),
+        comment: z.string().optional(),
+        isAnonymous: z.boolean().default(false),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t]
+  );
 
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
@@ -88,14 +114,18 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/products", product.id, "supporters"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/products", product.id, "leaderboard"] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/products", product.id, "supporters"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/products", product.id, "leaderboard"],
+      });
       form.reset();
       setShowSuccess(true);
     },
     onError: (error: Error) => {
       toast({
-        title: "Fehler",
+        title: t("errorGeneric"),
         description: error.message,
         variant: "destructive",
       });
@@ -187,7 +217,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                         <FormLabel>{t("firstName")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Max"
+                            placeholder={t("placeholderFirstName")}
                             {...field}
                             data-testid="input-first-name"
                           />
@@ -204,7 +234,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                         <FormLabel>{t("lastName")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Muster"
+                            placeholder={t("placeholderLastName")}
                             {...field}
                             data-testid="input-last-name"
                           />
@@ -223,7 +253,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                       <FormLabel>{t("vulgo")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Dein Vulgo"
+                          placeholder={t("placeholderVulgo")}
                           {...field}
                           data-testid="input-vulgo"
                         />
@@ -242,7 +272,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                       <FormControl>
                         <Input
                           type="tel"
-                          placeholder="+41 79 123 45 67"
+                          placeholder={t("placeholderPhone")}
                           {...field}
                           data-testid="input-phone"
                         />
@@ -261,7 +291,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="max@beispiel.ch"
+                          placeholder={t("placeholderEmail")}
                           {...field}
                           data-testid="input-email"
                         />
@@ -279,7 +309,7 @@ export function CheckoutDialog({ open, onOpenChange, product, customAmount }: Ch
                       <FormLabel>{t("comment")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="..."
+                          placeholder={t("placeholderComment")}
                           className="resize-none"
                           {...field}
                           data-testid="input-comment"
