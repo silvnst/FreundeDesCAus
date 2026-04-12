@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/product-card";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Gift, Star, Users, ExternalLink } from "lucide-react";
+import { Gift, Star, Users, ExternalLink, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/language";
 
@@ -166,6 +166,13 @@ export default function Home() {
           </div>
         </div>
 
+        <h3
+          className="font-serif text-2xl font-bold mb-6 text-center"
+          data-testid="text-products-title"
+        >
+          {t("productsTitle")}
+        </h3>
+
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -224,6 +231,27 @@ export default function Home() {
               </Button>
             </a>
           </div>
+        </div>
+
+        <div
+          className="mt-12 max-w-2xl mx-auto text-center rounded-lg border border-border/60 bg-muted/30 p-8"
+          data-testid="section-sponsor-cta"
+        >
+          <p
+            className="text-sm text-muted-foreground leading-relaxed mb-5"
+            data-testid="text-sponsor-cta"
+          >
+            {t("sponsorCta")}
+          </p>
+          <a
+            href="mailto:silvan.stoeckli2@gmail.com"
+            data-testid="link-sponsor-email"
+          >
+            <Button variant="outline" className="rounded-full gap-2" data-testid="button-sponsor-cta">
+              <Mail className="w-4 h-4" />
+              {t("sponsorCtaBtn")}
+            </Button>
+          </a>
         </div>
       </section>
 
