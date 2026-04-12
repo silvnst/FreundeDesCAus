@@ -44,3 +44,7 @@ waitForPort = 5000
 [userenv.shared]
 ADMIN_EMAIL = "silvan.stoeckli2@gmail.com"
 MAILGUN_DOMAIN = "freunde-des-caus.ch"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
