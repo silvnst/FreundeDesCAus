@@ -185,7 +185,7 @@ export default function Home() {
                 const bSoldOut = b.isLimited && b.currentStock === 0;
                 if (aFree !== bFree) return aFree ? -1 : 1;
                 if (aSoldOut !== bSoldOut) return aSoldOut ? 1 : -1;
-                return 0;
+                return (a.price ?? 0) - (b.price ?? 0);
               })
               .map((product) => (
                 <ProductCard

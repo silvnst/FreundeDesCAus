@@ -23,7 +23,7 @@ export interface IStorage {
   createOrder(order: InsertOrder): Promise<Order>;
   deleteOrder(id: number): Promise<Order | undefined>;
   getPublicSupporters(productId: number): Promise<string[]>;
-  getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]>;
+  getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number | null }[]>;
   updateOrder(id: number, data: Partial<Pick<Order, "isPublic">>): Promise<Order | undefined>;
   getStats(): Promise<PublicStats>;
 }
@@ -124,9 +124,11 @@ export class DatabaseStorage implements IStorage {
       .filter((v): v is string => v !== null && v !== "");
   }
 
-  async getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number }[]> {
+  async getLeaderboard(productId: number): Promise<{ vulgo: string | null; amountPledged: number | null }[]> {
     const product = await this.getProduct(productId);
-    if (!product || !product.isAmountPublic) return [];
+    if (!product) return [];
+
+    const showAmounts = product.isAmountPublic;
 
     const results = await db
       .select({ vulgo: orders.vulgo, amountPledged: orders.amountPledged })
@@ -136,7 +138,7 @@ export class DatabaseStorage implements IStorage {
 
     return results.slice(0, 10).map((r) => ({
       vulgo: r.vulgo || null,
-      amountPledged: r.amountPledged,
+      amountPledged: showAmounts ? r.amountPledged : null,
     }));
   }
 

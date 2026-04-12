@@ -26,7 +26,7 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
     },
   });
 
-  const { data: leaderboard } = useQuery<{ vulgo: string | null; amountPledged: number }[]>({
+  const { data: leaderboard } = useQuery<{ vulgo: string | null; amountPledged: number | null }[]>({
     queryKey: ["/api/products", product.id, "leaderboard"],
     queryFn: async () => {
       const res = await fetch(`/api/products/${product.id}/leaderboard`);
@@ -189,9 +189,11 @@ export function ProductCard({ product, onSupport }: ProductCardProps) {
                         {entry.vulgo ?? t("anonymous")}
                       </span>
                     </span>
-                    <span className="font-medium text-foreground tabular-nums">
-                      {entry.amountPledged} CHF
-                    </span>
+                    {entry.amountPledged !== null && (
+                      <span className="font-medium text-foreground tabular-nums">
+                        {entry.amountPledged} CHF
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>
